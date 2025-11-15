@@ -1,0 +1,29 @@
+# Private planning documents - never commit
+.spec/
+CONTRACT.md
+
+# Environments, caches, and local secrets
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.pyrefly/
+.hypothesis/
+.pgdata/
+*.egg-info/
+dist/
+build/
+
+# Large or binary artifacts (keep results/**/results.json and evidence.json)
+*.eval
+*.db
+*.sqlite
+*.sqlite3
+*.pdf
+logs/
+tmp/
