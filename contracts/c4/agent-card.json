@@ -1,0 +1,41 @@
+{
+  "name": "Dutybound Compliance Agent",
+  "description": "Regulatory change-impact compliance agent for RBI and SEBI circulars with quarantined extraction and cryptographic human approvals.",
+  "protocolVersion": "0.3.0",
+  "version": "0.1.0",
+  "url": "http://localhost:8000/a2a",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": ["application/json", "text/plain"],
+  "defaultOutputModes": ["application/json", "text/plain"],
+  "securitySchemes": {
+    "oauth2": {
+      "type": "oauth2",
+      "flows": {
+        "clientCredentials": {
+          "tokenUrl": "http://localhost:8000/oauth/token",
+          "scopes": {
+            "dutybound:run": "Submit and inspect compliance impact assessment tasks"
+          }
+        }
+      }
+    }
+  },
+  "security": [{ "oauth2": ["dutybound:run"] }],
+  "skills": [
+    {
+      "id": "regulatory_change_impact",
+      "name": "Regulatory Change Impact Assessment",
+      "description": "Detects RBI/SEBI circular changes, extracts obligations via quarantined reader, maps controls, and executes approved remediation actions.",
+      "tags": ["rbi", "sebi", "compliance", "impact-assessment", "hitl"],
+      "examples": [
+        "Assess RBI circular DOR.FIN.REC.2026.14 impact for tenant_a since corpus-2026-10-01"
+      ],
+      "inputModes": ["application/json"],
+      "outputModes": ["application/json"]
+    }
+  ]
+}
