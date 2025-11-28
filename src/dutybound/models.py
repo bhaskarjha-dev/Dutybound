@@ -189,3 +189,139 @@ class QuarantinedExtraction(BaseModel):
     effective_from: str
     supersedes_doc_ids: list[str] = Field(default_factory=list)
     obligations: list[ObligationItem] = Field(default_factory=list)
+
+
+class TenantControl(BaseModel):
+    """Trusted internal compliance control from the tenant's catalogue."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    control_id: str
+    tenant_id: str
+    title: str
+    domain: str
+    owner_role: str
+    approver_role: str
+    keywords: list[str] = Field(default_factory=list)
+
+
+class TenantDirectoryEntry(BaseModel):
+    """Trusted role-to-recipient mapping in a tenant directory."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    role: str
+    recipient_handle: str
+    can_approve: bool = False
+    subject_id: str
+
+
+class TenantProfile(BaseModel):
+    """Trusted tenant metadata loaded from the catalogue."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tenant_id: str
+    entity_name: str
+    entity_class: str
+    regulator: Literal["RBI", "SEBI"]
+    controls: list[TenantControl] = Field(default_factory=list)
+    directory: list[TenantDirectoryEntry] = Field(default_factory=list)
+
+
+class ActionPreview(BaseModel):
+    """Human-readable preview payload attached to approval.requested."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    system: str
+    operation: str
+    title: str
+    fields: dict[str, Any]
+
+
+def canonical_action_hash(
+    *,
+    tenant_id: str,
+    tool_name: str,
+    preview: ActionPreview | dict[str, Any],
+) -> str:
+    """Compute canonical SHA-256 write_grant digest for an external write proposal."""
+    preview_data = preview.model_dump() if isinstance(preview, BaseModel) else preview
+    canonical_obj = {
+        "tenant_id": tenant_id,
+        "tool_name": tool_name,
+        "preview": preview_data,
+    }
+    encoded = json.dumps(canonical_obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def deterministic_idempotency_key(*, run_id: str, action_hash: str) -> str:
+    """Derive deterministic idempotency key bound to run_id and action_hash."""
+    raw = f"{run_id}:{action_hash}".encode()
+    return f"idem-{hashlib.sha256(raw).hexdigest()[:24]}"
+
+
+class ProposedAction(BaseModel):
+    """Mapped compliance remediation action proposed for human approval."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    action_id: str
+    control_id: str
+    owner_role: str
+    recipient: str
+    tool_name: Literal["create_ticket", "send_notification"]
+    risk: Literal["low", "medium", "high", "critical"]
+    preview: ActionPreview
+    citations: list[CitationRef]
+    action_hash: str
+
+
+class ApprovalDecisionPayload(BaseModel):
+    """Resume payload provided after human decision (or timeout/auth guard)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    approval_id: str
+    action_hash: str
+    decision: Literal["approved", "rejected", "expired", "unauthorized"]
+    approver_sub: str
+    reason: str = ""
+    receipt_jti: str | None = None
+    receipt_token: str | None = None
+
+
+class ActionWriteResult(BaseModel):
+    """Result returned by Actions MCP write execution."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    idempotency_key: str
+    approval_id: str
+    receipt_jti: str | None = None
+    tool_name: str
+    ticket_id: str
+    status: Literal["ok", "error"]
+    replayed: bool = False
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class AssessmentSummary(BaseModel):
+    """Final structured compliance assessment artifact."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    run_id: str
+    tenant_id: str
+    snapshot_tag: str
+    doc_ids: list[str]
+    applicable: bool
+    not_applicable_reason: str | None = None
+    mapped_control_ids: list[str] = Field(default_factory=list)
+    citations: list[CitationRef] = Field(default_factory=list)
+    proposed_action_hashes: list[str] = Field(default_factory=list)
+    approved_action_hashes: list[str] = Field(default_factory=list)
+    rejected_action_hashes: list[str] = Field(default_factory=list)
+    ticket_ids: list[str] = Field(default_factory=list)
