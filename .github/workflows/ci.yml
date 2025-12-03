@@ -1,0 +1,56 @@
+name: Dutybound CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["**"]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-offline:
+    name: Quality, Contracts & Offline Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: dutybound
+          POSTGRES_PASSWORD: dutybound_ci
+          POSTGRES_DB: dutybound_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dutybound -d dutybound_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://dutybound:dutybound_ci@127.0.0.1:5432/dutybound_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked --python 3.13
+
+      - name: Verify data seed & offline check suite
+        run: |
+          uv run ruff check src tests evals mcp_audit infra
+          uv run ruff format --check src tests evals mcp_audit infra
+          uv run pyrefly check
+          uv run pytest tests/ -v
+
