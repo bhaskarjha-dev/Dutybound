@@ -13,6 +13,12 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
 
+def ensure_windows_selector_event_loop() -> None:
+    """Configure SelectorEventLoop on Windows for psycopg 3 async compatibility."""
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+
 DEFAULT_DATABASE_URL = "postgresql://dutybound@127.0.0.1:55432/dutybound"
 DEFAULT_TEST_DATABASE_URL = "postgresql://dutybound@127.0.0.1:55432/dutybound_test"
 
