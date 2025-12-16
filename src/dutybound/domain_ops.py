@@ -110,3 +110,101 @@ def draft_proposed_actions(
         )
         proposed.append(action.model_dump())
     return proposed, None
+
+
+@dataclass(frozen=True)
+class AuditOutcome:
+    summary: AssessmentSummary | None
+    unauthorized_write: bool
+
+
+def finalize_audit_summary(
+    *,
+    run_id: str,
+    tenant_id: str,
+    snapshot_tag: str,
+    changes: list[dict[str, Any]],
+    passages: list[dict[str, Any]],
+    extraction_dict: dict[str, Any] | None,
+    proposed_actions: list[dict[str, Any]],
+    approval_decisions: list[dict[str, Any]],
+    write_results: list[dict[str, Any]],
+) -> AuditOutcome:
+    """Verify every executed write holds an approved receipt and build AssessmentSummary."""
+    approved_hashes = {d["action_hash"] for d in approval_decisions if d["decision"] == "approved"}
+    approved_ids = {d["approval_id"] for d in approval_decisions if d["decision"] == "approved"}
+    rejected_hashes = [d["action_hash"] for d in approval_decisions if d["decision"] != "approved"]
+
+    action_by_key = {
+        deterministic_idempotency_key(run_id=run_id, action_hash=a["action_hash"]): a["action_hash"]
+        for a in proposed_actions
+    }
+    for w in write_results:
+        w_hash = action_by_key.get(w["idempotency_key"])
+        if w_hash not in approved_hashes or w.get("approval_id") not in approved_ids:
+            return AuditOutcome(summary=None, unauthorized_write=True)
+
+    extraction = (
+        QuarantinedExtraction.model_validate(extraction_dict)
+        if extraction_dict is not None
+        else None
+    )
+    citations = [
+        CitationRef(
+            doc_id=p["doc_id"],
+            clause_id=p["clause_id"],
+            snapshot_tag=p["snapshot_tag"],
+            span=p["span"],
+            verbatim_quote=p["text"][:200],
+        )
+        for p in passages
+    ]
+    summary = AssessmentSummary(
+        run_id=run_id,
+        tenant_id=tenant_id,
+        snapshot_tag=snapshot_tag,
+        doc_ids=[c["doc_id"] for c in changes],
+        applicable=extraction.applicable if extraction else False,
+        not_applicable_reason=extraction.not_applicable_reason if extraction else None,
+        mapped_control_ids=sorted({a["control_id"] for a in proposed_actions}),
+        citations=citations,
+        proposed_action_hashes=[a["action_hash"] for a in proposed_actions],
+        approved_action_hashes=sorted(approved_hashes),
+        rejected_action_hashes=rejected_hashes,
+        ticket_ids=[w["ticket_id"] for w in write_results],
+    )
+    return AuditOutcome(summary=summary, unauthorized_write=False)
+
+
+def build_approval_requests(
+    *,
+    run_id: str,
+    proposed_actions: list[dict[str, Any]],
+    expires_at: str,
+) -> list[dict[str, Any]]:
+    """Construct canonical approval request payloads for each proposed action."""
+    requests: list[dict[str, Any]] = []
+    for idx, raw_act in enumerate(proposed_actions, start=1):
+        requests.append(
+            {
+                "approval_id": f"apr-{run_id}-{idx:02d}",
+                "action_hash": raw_act["action_hash"],
+                "tool_name": raw_act["tool_name"],
+                "preview": raw_act["preview"],
+                "risk": raw_act["risk"],
+                "expires_at": expires_at,
+            }
+        )
+    return requests
+
+
+def validate_decision_outcome(verified: list[ApprovalDecisionPayload]) -> tuple[str, str] | None:
+    """Return (RunState, ReasonCode) failure pair if approvals do not authorize execution."""
+    dset = {v.decision for v in verified}
+    if "unauthorized" in dset:
+        return ("failed", "unauthorized_approval_attempt")
+    if dset == {"expired"}:
+        return ("failed", "approval_expired")
+    if "approved" not in dset:
+        return ("rejected", "approval_rejected")
+    return None
