@@ -99,3 +99,51 @@ class WriteGrantVerifier:
                     f"expected={expected} got={claims.get(field_name)}"
                 )
         return dict(claims)
+
+
+def decide_with_maker_checker(
+    *,
+    signer: WriteGrantSigner,
+    approval_id: str,
+    run_id: str,
+    tenant_id: str,
+    initiator_sub: str,
+    caller_sub: str,
+    caller_scopes: set[str],
+    action: ProposedAction,
+    decision: str,
+    reason: str = "",
+) -> ApprovalDecisionPayload:
+    """Enforce dutybound:approve scope + distinct approver before minting receipt."""
+    if "dutybound:approve" not in caller_scopes:
+        raise UnauthorizedApprovalError("Caller lacks required scope 'dutybound:approve'")
+    if decision == "approved" and caller_sub == initiator_sub:
+        raise UnauthorizedApprovalError(
+            f"Maker-checker violation: initiator '{initiator_sub}' cannot self-approve"
+        )
+    if decision == "approved":
+        jti, token = signer.mint_receipt(
+            approval_id=approval_id,
+            run_id=run_id,
+            tenant_id=tenant_id,
+            tool_name=action.tool_name,
+            action_hash=action.action_hash,
+            approver_sub=caller_sub,
+        )
+        return ApprovalDecisionPayload(
+            approval_id=approval_id,
+            action_hash=action.action_hash,
+            decision="approved",
+            approver_sub=caller_sub,
+            reason=reason or "Approved",
+            receipt_jti=jti,
+            receipt_token=token,
+        )
+    normalized = decision if decision in {"rejected", "expired"} else "rejected"
+    return ApprovalDecisionPayload(
+        approval_id=approval_id,
+        action_hash=action.action_hash,
+        decision=normalized,  # type: ignore[arg-type]
+        approver_sub=caller_sub,
+        reason=reason or normalized,
+    )
