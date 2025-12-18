@@ -94,6 +94,7 @@ def _fail_state(
 def make_nodes(deps: RuntimeDeps) -> dict[str, Any]:
     """Create graph node callables and @task side-effect wrapper bound to deps."""
 
+    @task
     async def execute_write_task(
         run_id: str,
         tenant_id: str,

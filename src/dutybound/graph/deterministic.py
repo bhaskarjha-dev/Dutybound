@@ -34,7 +34,7 @@ class InMemoryFixtureStore:
     tenants: dict[str, TenantProfile] = field(default_factory=dict)
     writes: dict[str, ActionWriteResult] = field(default_factory=dict)
     security_logs: list[dict[str, Any]] = field(default_factory=list)
-    fail_on_write_attempt: int | None = None  # placeholder
+    fail_on_write_attempt: int | None = None
     _write_attempt_counter: int = 0
 
     @classmethod
