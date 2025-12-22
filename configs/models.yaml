@@ -1,0 +1,46 @@
+schema_version: "1.0.0"
+default_profile: "free-tier"
+
+aliases:
+  chat-default:
+    provider: "google"
+    model: "gemini-4-hydrogen"
+    temperature: 0.0
+    max_output_tokens: 2048
+    fallbacks:
+      - provider: "groq"
+        model: "llama-3.3-70b-versatile"
+      - provider: "mistral"
+        model: "mistral-small-latest"
+  chat-cheap:
+    provider: "google"
+    model: "gemini-3.5-flash-lite"
+    temperature: 0.0
+    max_output_tokens: 1024
+    fallbacks:
+      - provider: "groq"
+        model: "llama-3.1-8b-instant"
+  judge:
+    provider: "google"
+    model: "gemini-4-hydrogen"
+    temperature: 0.0
+    max_output_tokens: 1024
+    fallbacks:
+      - provider: "anthropic"
+        model: "claude-sonnet-4-6"
+  guard:
+    provider: "gcp-model-armor"
+    model: "model-armor-v3"
+    template_env: "MODEL_ARMOR_TEMPLATE"
+    project_env: "GCP_PROJECT_ID"
+    location: "us-central1"
+  embed:
+    provider: "google"
+    model: "gemini-embedding-2"
+    dimensions: 768
+
+rate_limits:
+  google_rpm: 15
+  groq_rpm: 30
+  mistral_rpm: 20
+  model_armor_rpm: 60

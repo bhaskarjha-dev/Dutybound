@@ -1,0 +1,49 @@
+schema_version: "1.0.0"
+effective_date: "2026-01-11"
+currency_conversion:
+  usd_to_inr: 84.50
+  date: "2026-01-11"
+  source: "RBI reference rate benchmark"
+
+# Public list prices in USD per 1,000,000 tokens
+models:
+  gemini-4-hydrogen:
+    input_per_1m_usd: 0.30
+    cached_input_per_1m_usd: 0.075
+    output_per_1m_usd: 1.20
+    source: "https://ai.google.dev/gemini-api/docs/pricing"
+  gemini-3.5-flash-lite:
+    input_per_1m_usd: 0.10
+    cached_input_per_1m_usd: 0.025
+    output_per_1m_usd: 0.40
+    source: "https://ai.google.dev/gemini-api/docs/pricing"
+  llama-3.3-70b-versatile:
+    input_per_1m_usd: 0.59
+    cached_input_per_1m_usd: 0.59
+    output_per_1m_usd: 0.79
+    source: "https://groq.com/pricing"
+  llama-3.1-8b-instant:
+    input_per_1m_usd: 0.05
+    cached_input_per_1m_usd: 0.05
+    output_per_1m_usd: 0.08
+    source: "https://groq.com/pricing"
+  mistral-small-latest:
+    input_per_1m_usd: 0.10
+    cached_input_per_1m_usd: 0.10
+    output_per_1m_usd: 0.30
+    source: "https://mistral.ai/pricing"
+  claude-sonnet-4-6:
+    input_per_1m_usd: 3.00
+    cached_input_per_1m_usd: 0.30
+    output_per_1m_usd: 15.00
+    source: "https://anthropic.com/pricing"
+  model-armor-v3:
+    input_per_1m_usd: 0.00
+    cached_input_per_1m_usd: 0.00
+    output_per_1m_usd: 0.00
+    source: "Google Cloud Model Armor free tier (2M tokens/month)"
+  deterministic-ai-off:
+    input_per_1m_usd: 0.00
+    cached_input_per_1m_usd: 0.00
+    output_per_1m_usd: 0.00
+    source: "Local deterministic rule extractor (zero token cost)"
