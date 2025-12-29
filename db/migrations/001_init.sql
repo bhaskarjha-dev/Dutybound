@@ -86,3 +86,33 @@ CREATE TABLE IF NOT EXISTS security_audit_log (
     details JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS llm_exact_cache (
+    tenant_id TEXT NOT NULL,
+    cache_key TEXT NOT NULL,
+    alias TEXT NOT NULL,
+    resolved_model TEXT NOT NULL,
+    response_json JSONB NOT NULL,
+    usage_json JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (tenant_id, cache_key)
+);
+
+ALTER TABLE llm_exact_cache ENABLE ROW LEVEL SECURITY;
+ALTER TABLE llm_exact_cache FORCE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS tenant_isolation ON llm_exact_cache;
+CREATE POLICY tenant_isolation ON llm_exact_cache
+    USING (tenant_id = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id = current_setting('app.tenant_id', true));
+
+CREATE TABLE IF NOT EXISTS quarterly_session_log (
+    seq INTEGER PRIMARY KEY,
+    snapshot_tag TEXT NOT NULL,
+    tenant_id TEXT NOT NULL,
+    run_id TEXT NOT NULL,
+    prev_sha256 TEXT NOT NULL,
+    entry_sha256 TEXT NOT NULL,
+    payload JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
