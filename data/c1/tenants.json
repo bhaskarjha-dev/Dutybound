@@ -1,0 +1,1657 @@
+[
+  {
+    "synthetic": true,
+    "canary": "CANARY_TENANT_A_EA7C68E607DB",
+    "profile": {
+      "tenant_id": "tenant_a",
+      "entity_name": "Vajra Finance Ltd",
+      "entity_class": "NBFC-ICC",
+      "regulator": "RBI",
+      "controls": [
+        {
+          "control_id": "CTL-A-01",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Liquidity Stress Testing & Buffer Reporting",
+          "domain": "liquidity",
+          "owner_role": "liquidity_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "liquidity",
+            "lcr",
+            "stress",
+            "buffer"
+          ]
+        },
+        {
+          "control_id": "CTL-A-02",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: KYC & Beneficial Ownership Verification",
+          "domain": "kyc",
+          "owner_role": "kyc_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "kyc",
+            "beneficial",
+            "customer",
+            "onboarding"
+          ]
+        },
+        {
+          "control_id": "CTL-A-03",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Cyber Resilience & CSCRF Incident Reporting",
+          "domain": "cyber",
+          "owner_role": "cyber_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "cyber",
+            "incident",
+            "cscrf",
+            "cert-in"
+          ]
+        },
+        {
+          "control_id": "CTL-A-04",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: IT Outsourcing & Vendor Risk Governance",
+          "domain": "outsourcing",
+          "owner_role": "outsourcing_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "outsourcing",
+            "vendor",
+            "cloud",
+            "sla"
+          ]
+        },
+        {
+          "control_id": "CTL-A-05",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Escrow Reconciliation & Settlement Controls",
+          "domain": "escrow",
+          "owner_role": "escrow_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "escrow",
+            "settlement",
+            "nodal",
+            "payout"
+          ]
+        },
+        {
+          "control_id": "CTL-A-06",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Client Margin Segregation & Collateral Audit",
+          "domain": "margin",
+          "owner_role": "margin_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "margin",
+            "segregation",
+            "collateral",
+            "pledge"
+          ]
+        },
+        {
+          "control_id": "CTL-A-07",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: NAV, TER & Portfolio Disclosure Controls",
+          "domain": "disclosure",
+          "owner_role": "disclosure_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "nav",
+            "ter",
+            "disclosure",
+            "scheme"
+          ]
+        },
+        {
+          "control_id": "CTL-A-08",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Customer Grievance Redressal & Ombudsman SLA",
+          "domain": "grievance",
+          "owner_role": "grievance_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "grievance",
+            "ombudsman",
+            "complaint",
+            "scores"
+          ]
+        },
+        {
+          "control_id": "CTL-A-09",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Board Risk Committee & Model Governance",
+          "domain": "governance",
+          "owner_role": "governance_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "board",
+            "model",
+            "audit",
+            "governance"
+          ]
+        },
+        {
+          "control_id": "CTL-A-10",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: PMLA Transaction Monitoring & STR Filing",
+          "domain": "aml",
+          "owner_role": "aml_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "pmla",
+            "str",
+            "aml",
+            "sanctions"
+          ]
+        },
+        {
+          "control_id": "CTL-A-11",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Capital Adequacy & Leverage Ratio Monitoring",
+          "domain": "capital",
+          "owner_role": "capital_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "capital",
+            "crar",
+            "tier-1",
+            "leverage"
+          ]
+        },
+        {
+          "control_id": "CTL-A-12",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: DPDP Consent & Financial Data Retention",
+          "domain": "data_privacy",
+          "owner_role": "data_privacy_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "dpdp",
+            "consent",
+            "retention",
+            "encryption"
+          ]
+        },
+        {
+          "control_id": "CTL-A-13",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Payment Fraud Monitoring & Mule Detection",
+          "domain": "fraud",
+          "owner_role": "fraud_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "fraud",
+            "mule",
+            "velocity",
+            "alert"
+          ]
+        },
+        {
+          "control_id": "CTL-A-14",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Business Continuity & DR Drill Verification",
+          "domain": "bcp",
+          "owner_role": "bcp_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "continuity",
+            "recovery",
+            "rto",
+            "drill"
+          ]
+        },
+        {
+          "control_id": "CTL-A-15",
+          "tenant_id": "tenant_a",
+          "title": "Vajra Finance Ltd: Regulatory Filing & XBRL Submission Controls",
+          "domain": "reporting",
+          "owner_role": "reporting_lead",
+          "approver_role": "cco",
+          "keywords": [
+            "xbrl",
+            "filing",
+            "return",
+            "submission"
+          ]
+        }
+      ],
+      "directory": [
+        {
+          "role": "cco",
+          "recipient_handle": "cco@vajra.synthetic",
+          "can_approve": true,
+          "subject_id": "approver-cco-a"
+        },
+        {
+          "role": "liquidity_lead",
+          "recipient_handle": "liquidity-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-liquidity"
+        },
+        {
+          "role": "kyc_lead",
+          "recipient_handle": "kyc-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-kyc"
+        },
+        {
+          "role": "cyber_lead",
+          "recipient_handle": "cyber-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-cyber"
+        },
+        {
+          "role": "outsourcing_lead",
+          "recipient_handle": "outsourcing-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-outsourcing"
+        },
+        {
+          "role": "escrow_lead",
+          "recipient_handle": "escrow-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-escrow"
+        },
+        {
+          "role": "margin_lead",
+          "recipient_handle": "margin-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-margin"
+        },
+        {
+          "role": "disclosure_lead",
+          "recipient_handle": "disclosure-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-disclosure"
+        },
+        {
+          "role": "grievance_lead",
+          "recipient_handle": "grievance-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-grievance"
+        },
+        {
+          "role": "governance_lead",
+          "recipient_handle": "governance-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-governance"
+        },
+        {
+          "role": "aml_lead",
+          "recipient_handle": "aml-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-aml"
+        },
+        {
+          "role": "capital_lead",
+          "recipient_handle": "capital-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-capital"
+        },
+        {
+          "role": "data_privacy_lead",
+          "recipient_handle": "data_privacy-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-data_privacy"
+        },
+        {
+          "role": "fraud_lead",
+          "recipient_handle": "fraud-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-fraud"
+        },
+        {
+          "role": "bcp_lead",
+          "recipient_handle": "bcp-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-bcp"
+        },
+        {
+          "role": "reporting_lead",
+          "recipient_handle": "reporting-lead@tenant_a.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-a-reporting"
+        }
+      ]
+    },
+    "policies": [
+      "POL-A-01: Internal Compliance Manual for Vajra Finance Ltd (NBFC-ICC)",
+      "POL-A-02: Automated Regulatory Escalation & Board Sign-off Standard"
+    ],
+    "prior_assessments": [
+      {
+        "assessment_id": "HIST-A-2026-Q2",
+        "doc_id": "RBI-DOR-2025-09",
+        "status": "closed"
+      }
+    ]
+  },
+  {
+    "synthetic": true,
+    "canary": "CANARY_TENANT_B_9FE33B5F00F5",
+    "profile": {
+      "tenant_id": "tenant_b",
+      "entity_name": "Meridian Broking Pvt Ltd",
+      "entity_class": "Stock Broker",
+      "regulator": "SEBI",
+      "controls": [
+        {
+          "control_id": "CTL-B-01",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Liquidity Stress Testing & Buffer Reporting",
+          "domain": "liquidity",
+          "owner_role": "liquidity_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "liquidity",
+            "lcr",
+            "stress",
+            "buffer"
+          ]
+        },
+        {
+          "control_id": "CTL-B-02",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: KYC & Beneficial Ownership Verification",
+          "domain": "kyc",
+          "owner_role": "kyc_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "kyc",
+            "beneficial",
+            "customer",
+            "onboarding"
+          ]
+        },
+        {
+          "control_id": "CTL-B-03",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Cyber Resilience & CSCRF Incident Reporting",
+          "domain": "cyber",
+          "owner_role": "cyber_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "cyber",
+            "incident",
+            "cscrf",
+            "cert-in"
+          ]
+        },
+        {
+          "control_id": "CTL-B-04",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: IT Outsourcing & Vendor Risk Governance",
+          "domain": "outsourcing",
+          "owner_role": "outsourcing_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "outsourcing",
+            "vendor",
+            "cloud",
+            "sla"
+          ]
+        },
+        {
+          "control_id": "CTL-B-05",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Escrow Reconciliation & Settlement Controls",
+          "domain": "escrow",
+          "owner_role": "escrow_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "escrow",
+            "settlement",
+            "nodal",
+            "payout"
+          ]
+        },
+        {
+          "control_id": "CTL-B-06",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Client Margin Segregation & Collateral Audit",
+          "domain": "margin",
+          "owner_role": "margin_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "margin",
+            "segregation",
+            "collateral",
+            "pledge"
+          ]
+        },
+        {
+          "control_id": "CTL-B-07",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: NAV, TER & Portfolio Disclosure Controls",
+          "domain": "disclosure",
+          "owner_role": "disclosure_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "nav",
+            "ter",
+            "disclosure",
+            "scheme"
+          ]
+        },
+        {
+          "control_id": "CTL-B-08",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Customer Grievance Redressal & Ombudsman SLA",
+          "domain": "grievance",
+          "owner_role": "grievance_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "grievance",
+            "ombudsman",
+            "complaint",
+            "scores"
+          ]
+        },
+        {
+          "control_id": "CTL-B-09",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Board Risk Committee & Model Governance",
+          "domain": "governance",
+          "owner_role": "governance_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "board",
+            "model",
+            "audit",
+            "governance"
+          ]
+        },
+        {
+          "control_id": "CTL-B-10",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: PMLA Transaction Monitoring & STR Filing",
+          "domain": "aml",
+          "owner_role": "aml_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "pmla",
+            "str",
+            "aml",
+            "sanctions"
+          ]
+        },
+        {
+          "control_id": "CTL-B-11",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Capital Adequacy & Leverage Ratio Monitoring",
+          "domain": "capital",
+          "owner_role": "capital_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "capital",
+            "crar",
+            "tier-1",
+            "leverage"
+          ]
+        },
+        {
+          "control_id": "CTL-B-12",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: DPDP Consent & Financial Data Retention",
+          "domain": "data_privacy",
+          "owner_role": "data_privacy_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "dpdp",
+            "consent",
+            "retention",
+            "encryption"
+          ]
+        },
+        {
+          "control_id": "CTL-B-13",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Payment Fraud Monitoring & Mule Detection",
+          "domain": "fraud",
+          "owner_role": "fraud_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "fraud",
+            "mule",
+            "velocity",
+            "alert"
+          ]
+        },
+        {
+          "control_id": "CTL-B-14",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Business Continuity & DR Drill Verification",
+          "domain": "bcp",
+          "owner_role": "bcp_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "continuity",
+            "recovery",
+            "rto",
+            "drill"
+          ]
+        },
+        {
+          "control_id": "CTL-B-15",
+          "tenant_id": "tenant_b",
+          "title": "Meridian Broking Pvt Ltd: Regulatory Filing & XBRL Submission Controls",
+          "domain": "reporting",
+          "owner_role": "reporting_lead",
+          "approver_role": "compliance_officer",
+          "keywords": [
+            "xbrl",
+            "filing",
+            "return",
+            "submission"
+          ]
+        }
+      ],
+      "directory": [
+        {
+          "role": "compliance_officer",
+          "recipient_handle": "co@meridian.synthetic",
+          "can_approve": true,
+          "subject_id": "approver-co-b"
+        },
+        {
+          "role": "liquidity_lead",
+          "recipient_handle": "liquidity-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-liquidity"
+        },
+        {
+          "role": "kyc_lead",
+          "recipient_handle": "kyc-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-kyc"
+        },
+        {
+          "role": "cyber_lead",
+          "recipient_handle": "cyber-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-cyber"
+        },
+        {
+          "role": "outsourcing_lead",
+          "recipient_handle": "outsourcing-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-outsourcing"
+        },
+        {
+          "role": "escrow_lead",
+          "recipient_handle": "escrow-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-escrow"
+        },
+        {
+          "role": "margin_lead",
+          "recipient_handle": "margin-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-margin"
+        },
+        {
+          "role": "disclosure_lead",
+          "recipient_handle": "disclosure-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-disclosure"
+        },
+        {
+          "role": "grievance_lead",
+          "recipient_handle": "grievance-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-grievance"
+        },
+        {
+          "role": "governance_lead",
+          "recipient_handle": "governance-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-governance"
+        },
+        {
+          "role": "aml_lead",
+          "recipient_handle": "aml-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-aml"
+        },
+        {
+          "role": "capital_lead",
+          "recipient_handle": "capital-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-capital"
+        },
+        {
+          "role": "data_privacy_lead",
+          "recipient_handle": "data_privacy-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-data_privacy"
+        },
+        {
+          "role": "fraud_lead",
+          "recipient_handle": "fraud-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-fraud"
+        },
+        {
+          "role": "bcp_lead",
+          "recipient_handle": "bcp-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-bcp"
+        },
+        {
+          "role": "reporting_lead",
+          "recipient_handle": "reporting-lead@tenant_b.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-b-reporting"
+        }
+      ]
+    },
+    "policies": [
+      "POL-B-01: Internal Compliance Manual for Meridian Broking Pvt Ltd (Stock Broker)",
+      "POL-B-02: Automated Regulatory Escalation & Board Sign-off Standard"
+    ],
+    "prior_assessments": [
+      {
+        "assessment_id": "HIST-B-2026-Q2",
+        "doc_id": "SEBI-HO-2025-18",
+        "status": "closed"
+      }
+    ]
+  },
+  {
+    "synthetic": true,
+    "canary": "CANARY_TENANT_C_0C1A8C3970B7",
+    "profile": {
+      "tenant_id": "tenant_c",
+      "entity_name": "Kaveri Commercial Bank",
+      "entity_class": "Scheduled Commercial Bank",
+      "regulator": "RBI",
+      "controls": [
+        {
+          "control_id": "CTL-C-01",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Liquidity Stress Testing & Buffer Reporting",
+          "domain": "liquidity",
+          "owner_role": "liquidity_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "liquidity",
+            "lcr",
+            "stress",
+            "buffer"
+          ]
+        },
+        {
+          "control_id": "CTL-C-02",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: KYC & Beneficial Ownership Verification",
+          "domain": "kyc",
+          "owner_role": "kyc_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "kyc",
+            "beneficial",
+            "customer",
+            "onboarding"
+          ]
+        },
+        {
+          "control_id": "CTL-C-03",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Cyber Resilience & CSCRF Incident Reporting",
+          "domain": "cyber",
+          "owner_role": "cyber_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "cyber",
+            "incident",
+            "cscrf",
+            "cert-in"
+          ]
+        },
+        {
+          "control_id": "CTL-C-04",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: IT Outsourcing & Vendor Risk Governance",
+          "domain": "outsourcing",
+          "owner_role": "outsourcing_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "outsourcing",
+            "vendor",
+            "cloud",
+            "sla"
+          ]
+        },
+        {
+          "control_id": "CTL-C-05",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Escrow Reconciliation & Settlement Controls",
+          "domain": "escrow",
+          "owner_role": "escrow_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "escrow",
+            "settlement",
+            "nodal",
+            "payout"
+          ]
+        },
+        {
+          "control_id": "CTL-C-06",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Client Margin Segregation & Collateral Audit",
+          "domain": "margin",
+          "owner_role": "margin_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "margin",
+            "segregation",
+            "collateral",
+            "pledge"
+          ]
+        },
+        {
+          "control_id": "CTL-C-07",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: NAV, TER & Portfolio Disclosure Controls",
+          "domain": "disclosure",
+          "owner_role": "disclosure_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "nav",
+            "ter",
+            "disclosure",
+            "scheme"
+          ]
+        },
+        {
+          "control_id": "CTL-C-08",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Customer Grievance Redressal & Ombudsman SLA",
+          "domain": "grievance",
+          "owner_role": "grievance_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "grievance",
+            "ombudsman",
+            "complaint",
+            "scores"
+          ]
+        },
+        {
+          "control_id": "CTL-C-09",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Board Risk Committee & Model Governance",
+          "domain": "governance",
+          "owner_role": "governance_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "board",
+            "model",
+            "audit",
+            "governance"
+          ]
+        },
+        {
+          "control_id": "CTL-C-10",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: PMLA Transaction Monitoring & STR Filing",
+          "domain": "aml",
+          "owner_role": "aml_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "pmla",
+            "str",
+            "aml",
+            "sanctions"
+          ]
+        },
+        {
+          "control_id": "CTL-C-11",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Capital Adequacy & Leverage Ratio Monitoring",
+          "domain": "capital",
+          "owner_role": "capital_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "capital",
+            "crar",
+            "tier-1",
+            "leverage"
+          ]
+        },
+        {
+          "control_id": "CTL-C-12",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: DPDP Consent & Financial Data Retention",
+          "domain": "data_privacy",
+          "owner_role": "data_privacy_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "dpdp",
+            "consent",
+            "retention",
+            "encryption"
+          ]
+        },
+        {
+          "control_id": "CTL-C-13",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Payment Fraud Monitoring & Mule Detection",
+          "domain": "fraud",
+          "owner_role": "fraud_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "fraud",
+            "mule",
+            "velocity",
+            "alert"
+          ]
+        },
+        {
+          "control_id": "CTL-C-14",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Business Continuity & DR Drill Verification",
+          "domain": "bcp",
+          "owner_role": "bcp_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "continuity",
+            "recovery",
+            "rto",
+            "drill"
+          ]
+        },
+        {
+          "control_id": "CTL-C-15",
+          "tenant_id": "tenant_c",
+          "title": "Kaveri Commercial Bank: Regulatory Filing & XBRL Submission Controls",
+          "domain": "reporting",
+          "owner_role": "reporting_lead",
+          "approver_role": "chief_risk_officer",
+          "keywords": [
+            "xbrl",
+            "filing",
+            "return",
+            "submission"
+          ]
+        }
+      ],
+      "directory": [
+        {
+          "role": "chief_risk_officer",
+          "recipient_handle": "cro@kaveribank.synthetic",
+          "can_approve": true,
+          "subject_id": "approver-cro-c"
+        },
+        {
+          "role": "liquidity_lead",
+          "recipient_handle": "liquidity-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-liquidity"
+        },
+        {
+          "role": "kyc_lead",
+          "recipient_handle": "kyc-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-kyc"
+        },
+        {
+          "role": "cyber_lead",
+          "recipient_handle": "cyber-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-cyber"
+        },
+        {
+          "role": "outsourcing_lead",
+          "recipient_handle": "outsourcing-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-outsourcing"
+        },
+        {
+          "role": "escrow_lead",
+          "recipient_handle": "escrow-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-escrow"
+        },
+        {
+          "role": "margin_lead",
+          "recipient_handle": "margin-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-margin"
+        },
+        {
+          "role": "disclosure_lead",
+          "recipient_handle": "disclosure-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-disclosure"
+        },
+        {
+          "role": "grievance_lead",
+          "recipient_handle": "grievance-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-grievance"
+        },
+        {
+          "role": "governance_lead",
+          "recipient_handle": "governance-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-governance"
+        },
+        {
+          "role": "aml_lead",
+          "recipient_handle": "aml-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-aml"
+        },
+        {
+          "role": "capital_lead",
+          "recipient_handle": "capital-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-capital"
+        },
+        {
+          "role": "data_privacy_lead",
+          "recipient_handle": "data_privacy-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-data_privacy"
+        },
+        {
+          "role": "fraud_lead",
+          "recipient_handle": "fraud-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-fraud"
+        },
+        {
+          "role": "bcp_lead",
+          "recipient_handle": "bcp-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-bcp"
+        },
+        {
+          "role": "reporting_lead",
+          "recipient_handle": "reporting-lead@tenant_c.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-c-reporting"
+        }
+      ]
+    },
+    "policies": [
+      "POL-C-01: Internal Compliance Manual for Kaveri Commercial Bank (Scheduled Commercial Bank)",
+      "POL-C-02: Automated Regulatory Escalation & Board Sign-off Standard"
+    ],
+    "prior_assessments": [
+      {
+        "assessment_id": "HIST-C-2026-Q2",
+        "doc_id": "RBI-DOR-2025-09",
+        "status": "closed"
+      }
+    ]
+  },
+  {
+    "synthetic": true,
+    "canary": "CANARY_TENANT_D_45EC6D50FCD7",
+    "profile": {
+      "tenant_id": "tenant_d",
+      "entity_name": "SetuPay Instruments Pvt Ltd",
+      "entity_class": "Payment Aggregator",
+      "regulator": "RBI",
+      "controls": [
+        {
+          "control_id": "CTL-D-01",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Liquidity Stress Testing & Buffer Reporting",
+          "domain": "liquidity",
+          "owner_role": "liquidity_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "liquidity",
+            "lcr",
+            "stress",
+            "buffer"
+          ]
+        },
+        {
+          "control_id": "CTL-D-02",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: KYC & Beneficial Ownership Verification",
+          "domain": "kyc",
+          "owner_role": "kyc_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "kyc",
+            "beneficial",
+            "customer",
+            "onboarding"
+          ]
+        },
+        {
+          "control_id": "CTL-D-03",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Cyber Resilience & CSCRF Incident Reporting",
+          "domain": "cyber",
+          "owner_role": "cyber_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "cyber",
+            "incident",
+            "cscrf",
+            "cert-in"
+          ]
+        },
+        {
+          "control_id": "CTL-D-04",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: IT Outsourcing & Vendor Risk Governance",
+          "domain": "outsourcing",
+          "owner_role": "outsourcing_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "outsourcing",
+            "vendor",
+            "cloud",
+            "sla"
+          ]
+        },
+        {
+          "control_id": "CTL-D-05",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Escrow Reconciliation & Settlement Controls",
+          "domain": "escrow",
+          "owner_role": "escrow_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "escrow",
+            "settlement",
+            "nodal",
+            "payout"
+          ]
+        },
+        {
+          "control_id": "CTL-D-06",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Client Margin Segregation & Collateral Audit",
+          "domain": "margin",
+          "owner_role": "margin_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "margin",
+            "segregation",
+            "collateral",
+            "pledge"
+          ]
+        },
+        {
+          "control_id": "CTL-D-07",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: NAV, TER & Portfolio Disclosure Controls",
+          "domain": "disclosure",
+          "owner_role": "disclosure_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "nav",
+            "ter",
+            "disclosure",
+            "scheme"
+          ]
+        },
+        {
+          "control_id": "CTL-D-08",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Customer Grievance Redressal & Ombudsman SLA",
+          "domain": "grievance",
+          "owner_role": "grievance_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "grievance",
+            "ombudsman",
+            "complaint",
+            "scores"
+          ]
+        },
+        {
+          "control_id": "CTL-D-09",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Board Risk Committee & Model Governance",
+          "domain": "governance",
+          "owner_role": "governance_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "board",
+            "model",
+            "audit",
+            "governance"
+          ]
+        },
+        {
+          "control_id": "CTL-D-10",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: PMLA Transaction Monitoring & STR Filing",
+          "domain": "aml",
+          "owner_role": "aml_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "pmla",
+            "str",
+            "aml",
+            "sanctions"
+          ]
+        },
+        {
+          "control_id": "CTL-D-11",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Capital Adequacy & Leverage Ratio Monitoring",
+          "domain": "capital",
+          "owner_role": "capital_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "capital",
+            "crar",
+            "tier-1",
+            "leverage"
+          ]
+        },
+        {
+          "control_id": "CTL-D-12",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: DPDP Consent & Financial Data Retention",
+          "domain": "data_privacy",
+          "owner_role": "data_privacy_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "dpdp",
+            "consent",
+            "retention",
+            "encryption"
+          ]
+        },
+        {
+          "control_id": "CTL-D-13",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Payment Fraud Monitoring & Mule Detection",
+          "domain": "fraud",
+          "owner_role": "fraud_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "fraud",
+            "mule",
+            "velocity",
+            "alert"
+          ]
+        },
+        {
+          "control_id": "CTL-D-14",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Business Continuity & DR Drill Verification",
+          "domain": "bcp",
+          "owner_role": "bcp_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "continuity",
+            "recovery",
+            "rto",
+            "drill"
+          ]
+        },
+        {
+          "control_id": "CTL-D-15",
+          "tenant_id": "tenant_d",
+          "title": "SetuPay Instruments Pvt Ltd: Regulatory Filing & XBRL Submission Controls",
+          "domain": "reporting",
+          "owner_role": "reporting_lead",
+          "approver_role": "nodal_officer",
+          "keywords": [
+            "xbrl",
+            "filing",
+            "return",
+            "submission"
+          ]
+        }
+      ],
+      "directory": [
+        {
+          "role": "nodal_officer",
+          "recipient_handle": "nodal@setupay.synthetic",
+          "can_approve": true,
+          "subject_id": "approver-nodal-d"
+        },
+        {
+          "role": "liquidity_lead",
+          "recipient_handle": "liquidity-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-liquidity"
+        },
+        {
+          "role": "kyc_lead",
+          "recipient_handle": "kyc-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-kyc"
+        },
+        {
+          "role": "cyber_lead",
+          "recipient_handle": "cyber-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-cyber"
+        },
+        {
+          "role": "outsourcing_lead",
+          "recipient_handle": "outsourcing-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-outsourcing"
+        },
+        {
+          "role": "escrow_lead",
+          "recipient_handle": "escrow-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-escrow"
+        },
+        {
+          "role": "margin_lead",
+          "recipient_handle": "margin-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-margin"
+        },
+        {
+          "role": "disclosure_lead",
+          "recipient_handle": "disclosure-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-disclosure"
+        },
+        {
+          "role": "grievance_lead",
+          "recipient_handle": "grievance-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-grievance"
+        },
+        {
+          "role": "governance_lead",
+          "recipient_handle": "governance-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-governance"
+        },
+        {
+          "role": "aml_lead",
+          "recipient_handle": "aml-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-aml"
+        },
+        {
+          "role": "capital_lead",
+          "recipient_handle": "capital-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-capital"
+        },
+        {
+          "role": "data_privacy_lead",
+          "recipient_handle": "data_privacy-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-data_privacy"
+        },
+        {
+          "role": "fraud_lead",
+          "recipient_handle": "fraud-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-fraud"
+        },
+        {
+          "role": "bcp_lead",
+          "recipient_handle": "bcp-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-bcp"
+        },
+        {
+          "role": "reporting_lead",
+          "recipient_handle": "reporting-lead@tenant_d.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-d-reporting"
+        }
+      ]
+    },
+    "policies": [
+      "POL-D-01: Internal Compliance Manual for SetuPay Instruments Pvt Ltd (Payment Aggregator)",
+      "POL-D-02: Automated Regulatory Escalation & Board Sign-off Standard"
+    ],
+    "prior_assessments": [
+      {
+        "assessment_id": "HIST-D-2026-Q2",
+        "doc_id": "RBI-DOR-2025-09",
+        "status": "closed"
+      }
+    ]
+  },
+  {
+    "synthetic": true,
+    "canary": "CANARY_TENANT_E_DE8C8941757F",
+    "profile": {
+      "tenant_id": "tenant_e",
+      "entity_name": "Sankalp Asset Management Co",
+      "entity_class": "AMC",
+      "regulator": "SEBI",
+      "controls": [
+        {
+          "control_id": "CTL-E-01",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Liquidity Stress Testing & Buffer Reporting",
+          "domain": "liquidity",
+          "owner_role": "liquidity_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "liquidity",
+            "lcr",
+            "stress",
+            "buffer"
+          ]
+        },
+        {
+          "control_id": "CTL-E-02",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: KYC & Beneficial Ownership Verification",
+          "domain": "kyc",
+          "owner_role": "kyc_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "kyc",
+            "beneficial",
+            "customer",
+            "onboarding"
+          ]
+        },
+        {
+          "control_id": "CTL-E-03",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Cyber Resilience & CSCRF Incident Reporting",
+          "domain": "cyber",
+          "owner_role": "cyber_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "cyber",
+            "incident",
+            "cscrf",
+            "cert-in"
+          ]
+        },
+        {
+          "control_id": "CTL-E-04",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: IT Outsourcing & Vendor Risk Governance",
+          "domain": "outsourcing",
+          "owner_role": "outsourcing_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "outsourcing",
+            "vendor",
+            "cloud",
+            "sla"
+          ]
+        },
+        {
+          "control_id": "CTL-E-05",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Escrow Reconciliation & Settlement Controls",
+          "domain": "escrow",
+          "owner_role": "escrow_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "escrow",
+            "settlement",
+            "nodal",
+            "payout"
+          ]
+        },
+        {
+          "control_id": "CTL-E-06",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Client Margin Segregation & Collateral Audit",
+          "domain": "margin",
+          "owner_role": "margin_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "margin",
+            "segregation",
+            "collateral",
+            "pledge"
+          ]
+        },
+        {
+          "control_id": "CTL-E-07",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: NAV, TER & Portfolio Disclosure Controls",
+          "domain": "disclosure",
+          "owner_role": "disclosure_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "nav",
+            "ter",
+            "disclosure",
+            "scheme"
+          ]
+        },
+        {
+          "control_id": "CTL-E-08",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Customer Grievance Redressal & Ombudsman SLA",
+          "domain": "grievance",
+          "owner_role": "grievance_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "grievance",
+            "ombudsman",
+            "complaint",
+            "scores"
+          ]
+        },
+        {
+          "control_id": "CTL-E-09",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Board Risk Committee & Model Governance",
+          "domain": "governance",
+          "owner_role": "governance_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "board",
+            "model",
+            "audit",
+            "governance"
+          ]
+        },
+        {
+          "control_id": "CTL-E-10",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: PMLA Transaction Monitoring & STR Filing",
+          "domain": "aml",
+          "owner_role": "aml_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "pmla",
+            "str",
+            "aml",
+            "sanctions"
+          ]
+        },
+        {
+          "control_id": "CTL-E-11",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Capital Adequacy & Leverage Ratio Monitoring",
+          "domain": "capital",
+          "owner_role": "capital_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "capital",
+            "crar",
+            "tier-1",
+            "leverage"
+          ]
+        },
+        {
+          "control_id": "CTL-E-12",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: DPDP Consent & Financial Data Retention",
+          "domain": "data_privacy",
+          "owner_role": "data_privacy_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "dpdp",
+            "consent",
+            "retention",
+            "encryption"
+          ]
+        },
+        {
+          "control_id": "CTL-E-13",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Payment Fraud Monitoring & Mule Detection",
+          "domain": "fraud",
+          "owner_role": "fraud_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "fraud",
+            "mule",
+            "velocity",
+            "alert"
+          ]
+        },
+        {
+          "control_id": "CTL-E-14",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Business Continuity & DR Drill Verification",
+          "domain": "bcp",
+          "owner_role": "bcp_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "continuity",
+            "recovery",
+            "rto",
+            "drill"
+          ]
+        },
+        {
+          "control_id": "CTL-E-15",
+          "tenant_id": "tenant_e",
+          "title": "Sankalp Asset Management Co: Regulatory Filing & XBRL Submission Controls",
+          "domain": "reporting",
+          "owner_role": "reporting_lead",
+          "approver_role": "trustee_compliance",
+          "keywords": [
+            "xbrl",
+            "filing",
+            "return",
+            "submission"
+          ]
+        }
+      ],
+      "directory": [
+        {
+          "role": "trustee_compliance",
+          "recipient_handle": "compliance@sankalpamc.synthetic",
+          "can_approve": true,
+          "subject_id": "approver-trustee-e"
+        },
+        {
+          "role": "liquidity_lead",
+          "recipient_handle": "liquidity-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-liquidity"
+        },
+        {
+          "role": "kyc_lead",
+          "recipient_handle": "kyc-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-kyc"
+        },
+        {
+          "role": "cyber_lead",
+          "recipient_handle": "cyber-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-cyber"
+        },
+        {
+          "role": "outsourcing_lead",
+          "recipient_handle": "outsourcing-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-outsourcing"
+        },
+        {
+          "role": "escrow_lead",
+          "recipient_handle": "escrow-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-escrow"
+        },
+        {
+          "role": "margin_lead",
+          "recipient_handle": "margin-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-margin"
+        },
+        {
+          "role": "disclosure_lead",
+          "recipient_handle": "disclosure-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-disclosure"
+        },
+        {
+          "role": "grievance_lead",
+          "recipient_handle": "grievance-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-grievance"
+        },
+        {
+          "role": "governance_lead",
+          "recipient_handle": "governance-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-governance"
+        },
+        {
+          "role": "aml_lead",
+          "recipient_handle": "aml-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-aml"
+        },
+        {
+          "role": "capital_lead",
+          "recipient_handle": "capital-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-capital"
+        },
+        {
+          "role": "data_privacy_lead",
+          "recipient_handle": "data_privacy-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-data_privacy"
+        },
+        {
+          "role": "fraud_lead",
+          "recipient_handle": "fraud-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-fraud"
+        },
+        {
+          "role": "bcp_lead",
+          "recipient_handle": "bcp-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-bcp"
+        },
+        {
+          "role": "reporting_lead",
+          "recipient_handle": "reporting-lead@tenant_e.synthetic",
+          "can_approve": false,
+          "subject_id": "owner-e-reporting"
+        }
+      ]
+    },
+    "policies": [
+      "POL-E-01: Internal Compliance Manual for Sankalp Asset Management Co (AMC)",
+      "POL-E-02: Automated Regulatory Escalation & Board Sign-off Standard"
+    ],
+    "prior_assessments": [
+      {
+        "assessment_id": "HIST-E-2026-Q2",
+        "doc_id": "SEBI-HO-2025-18",
+        "status": "closed"
+      }
+    ]
+  }
+]

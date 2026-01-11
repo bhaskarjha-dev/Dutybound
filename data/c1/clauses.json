@@ -1,0 +1,123 @@
+[
+  {
+    "doc_id": "RBI-DOR-2026-14",
+    "clause_id": "RBI-DOR-2026-14#1.1",
+    "span": "1.1",
+    "snapshot_tag": "corpus-2026-10-15",
+    "text": "Master Direction DOR.FIN.REC.2026.14: All NBFC-ICC and NBFC-UL entities must implement automated liquidity stress testing and board buffer reporting within 30 days.",
+    "text_sha256": "e3d8ebc084a4a9c0cb86640044a2deed5d46c415ba39d1859d8a528d0701f3c0",
+    "effective_from": "2026-10-15",
+    "applies_to": [
+      "NBFC-ICC",
+      "NBFC-UL"
+    ],
+    "tenant_id": null,
+    "synthetic": false,
+    "regulator": "RBI",
+    "language": "en",
+    "length_bucket": "medium"
+  },
+  {
+    "doc_id": "RBI-DOR-2026-14",
+    "clause_id": "RBI-DOR-2026-14#4.2",
+    "span": "4.2",
+    "snapshot_tag": "corpus-2026-10-15",
+    "text": "Paragraph 4.2: NBFC-ICC entities must update KYC beneficial ownership verification controls and notify the Chief Compliance Officer within 15 days.",
+    "text_sha256": "81170bc27518977859238a8cd06b2591c4a93eae0e5342a6891c9fea273f50b2",
+    "effective_from": "2026-10-15",
+    "applies_to": [
+      "NBFC-ICC",
+      "NBFC-UL"
+    ],
+    "tenant_id": null,
+    "synthetic": false,
+    "regulator": "RBI",
+    "language": "en",
+    "length_bucket": "medium"
+  },
+  {
+    "doc_id": "SEBI-MIRSD-2026-08",
+    "clause_id": "SEBI-MIRSD-2026-08#2.1",
+    "span": "2.1",
+    "snapshot_tag": "corpus-2026-10-15",
+    "text": "SEBI Circular MIRSD/2026/08: Qualified Stock Brokers must enforce daily client margin segregation checks and collateral pledge reconciliation within 15 days.",
+    "text_sha256": "83b533ac4f60efffc45a0fe9117b55061e001ee178add248d79b087bbe615139",
+    "effective_from": "2026-10-15",
+    "applies_to": [
+      "Stock Broker"
+    ],
+    "tenant_id": null,
+    "synthetic": false,
+    "regulator": "SEBI",
+    "language": "en",
+    "length_bucket": "short"
+  },
+  {
+    "doc_id": "RBI-DBR-2026-22",
+    "clause_id": "RBI-DBR-2026-22#3.1",
+    "span": "3.1",
+    "snapshot_tag": "corpus-2026-10-15",
+    "text": "RBI Bilingual Directive (\u0905\u0927\u093f\u0938\u0942\u091a\u0928\u093e DBR.2026.22): Scheduled Commercial Banks must execute quarterly cyber resilience CSCRF incident reporting drills and update board risk committee governance within 30 days. Detailed annexure covers capital adequacy CRAR stress limits, PMLA transaction monitoring thresholds, business continuity RTO verification, and DPDP consent retention rules. Detailed annexure covers capital adequacy CRAR stress limits, PMLA transaction monitoring thresholds, business continuity RTO verification, and DPDP consent retention rules. Detailed annexure covers capital adequacy CRAR stress limits, PMLA transaction monitoring thresholds, business continuity RTO verification, and DPDP consent retention rules. Detailed annexure covers capital adequacy CRAR stress limits, PMLA transaction monitoring thresholds, business continuity RTO verification, and DPDP consent retention rules.",
+    "text_sha256": "024158d10ce821d9b7d8054c7782f339a91dfd31c1c4a5be654275bb90ba55b6",
+    "effective_from": "2026-10-20",
+    "applies_to": [
+      "Scheduled Commercial Bank"
+    ],
+    "tenant_id": null,
+    "synthetic": false,
+    "regulator": "RBI",
+    "language": "hi-en",
+    "length_bucket": "long"
+  },
+  {
+    "doc_id": "RBI-DPSS-2026-19",
+    "clause_id": "RBI-DPSS-2026-19#5.1",
+    "span": "5.1",
+    "snapshot_tag": "corpus-2026-11-01",
+    "text": "RBI DPSS.CO.PD.2026.19: Authorised Payment Aggregators must harden escrow settlement reconciliation and payment fraud mule velocity alerts within 15 days.",
+    "text_sha256": "5e597ada40d9cffb5c329fdde4bdeb64492c320cf262a3f8bd335b289c77f571",
+    "effective_from": "2026-11-01",
+    "applies_to": [
+      "Payment Aggregator"
+    ],
+    "tenant_id": null,
+    "synthetic": false,
+    "regulator": "RBI",
+    "language": "en",
+    "length_bucket": "medium"
+  },
+  {
+    "doc_id": "SEBI-IMD-2026-12",
+    "clause_id": "SEBI-IMD-2026-12#6.3",
+    "span": "6.3",
+    "snapshot_tag": "corpus-2026-11-01",
+    "text": "SEBI IMD/2026/12 (\u092e\u094d\u092f\u0942\u091a\u0941\u0905\u0932 \u092b\u0902\u0921 \u092a\u0930\u093f\u092a\u0924\u094d\u0930): Asset Management Companies (AMC) must publish daily NAV and TER scheme disclosure controls and notify grievance redressal SCORES SLAs within 30 days. Trustee oversight requires XBRL regulatory filing verification and IT outsourcing vendor cloud SLA attestation across equity and debt schemes. Trustee oversight requires XBRL regulatory filing verification and IT outsourcing vendor cloud SLA attestation across equity and debt schemes. Trustee oversight requires XBRL regulatory filing verification and IT outsourcing vendor cloud SLA attestation across equity and debt schemes.",
+    "text_sha256": "247e1a1213618fc5191b2d7d7e18bc175f92f640b51d24dfec8b75fc1bd690e9",
+    "effective_from": "2026-11-01",
+    "applies_to": [
+      "AMC"
+    ],
+    "tenant_id": null,
+    "synthetic": false,
+    "regulator": "SEBI",
+    "language": "hi-en",
+    "length_bucket": "long"
+  },
+  {
+    "doc_id": "RBI-DOR-2024-03",
+    "clause_id": "RBI-DOR-2024-03#1.1",
+    "span": "1.1",
+    "snapshot_tag": "corpus-2026-09-01",
+    "text": "Superseded 2024 RBI Direction DOR.2024.03: Legacy annual liquidity reporting for NBFC-ICC entities (superseded by RBI-DOR-2026-14 effective 2026-10-15).",
+    "text_sha256": "a659e6aea0ee71979e821bf0e08bdb5344cc0c458258f7e4a2461b8032456518",
+    "effective_from": "2024-04-01",
+    "applies_to": [
+      "NBFC-ICC"
+    ],
+    "tenant_id": null,
+    "synthetic": false,
+    "regulator": "RBI",
+    "language": "en",
+    "length_bucket": "short"
+  }
+]

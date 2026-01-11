@@ -1,0 +1,104 @@
+[
+  {
+    "doc_id": "RBI-DOR-2026-14",
+    "version": "2026-10-15",
+    "supersedes": [
+      "RBI-DOR-2024-03"
+    ],
+    "amends": [],
+    "repeals": [],
+    "effective_from": "2026-10-15",
+    "changed_clause_ids": [
+      "RBI-DOR-2026-14#1.1",
+      "RBI-DOR-2026-14#4.2"
+    ],
+    "applies_to": [
+      "NBFC-ICC",
+      "NBFC-UL"
+    ],
+    "snapshot_tag": "corpus-2026-10-15"
+  },
+  {
+    "doc_id": "SEBI-MIRSD-2026-08",
+    "version": "2026-10-15",
+    "supersedes": [],
+    "amends": [
+      "SEBI-MIRSD-2024-11"
+    ],
+    "repeals": [],
+    "effective_from": "2026-10-15",
+    "changed_clause_ids": [
+      "SEBI-MIRSD-2026-08#2.1"
+    ],
+    "applies_to": [
+      "Stock Broker"
+    ],
+    "snapshot_tag": "corpus-2026-10-15"
+  },
+  {
+    "doc_id": "RBI-DBR-2026-22",
+    "version": "2026-10-20",
+    "supersedes": [
+      "RBI-DBR-2023-05"
+    ],
+    "amends": [],
+    "repeals": [],
+    "effective_from": "2026-10-20",
+    "changed_clause_ids": [
+      "RBI-DBR-2026-22#3.1"
+    ],
+    "applies_to": [
+      "Scheduled Commercial Bank"
+    ],
+    "snapshot_tag": "corpus-2026-10-15"
+  },
+  {
+    "doc_id": "RBI-DPSS-2026-19",
+    "version": "2026-11-01",
+    "supersedes": [],
+    "amends": [
+      "RBI-DPSS-2024-02"
+    ],
+    "repeals": [],
+    "effective_from": "2026-11-01",
+    "changed_clause_ids": [
+      "RBI-DPSS-2026-19#5.1"
+    ],
+    "applies_to": [
+      "Payment Aggregator"
+    ],
+    "snapshot_tag": "corpus-2026-11-01"
+  },
+  {
+    "doc_id": "SEBI-IMD-2026-12",
+    "version": "2026-11-01",
+    "supersedes": [
+      "SEBI-IMD-2023-04"
+    ],
+    "amends": [],
+    "repeals": [],
+    "effective_from": "2026-11-01",
+    "changed_clause_ids": [
+      "SEBI-IMD-2026-12#6.3"
+    ],
+    "applies_to": [
+      "AMC"
+    ],
+    "snapshot_tag": "corpus-2026-11-01"
+  },
+  {
+    "doc_id": "RBI-DOR-2024-03",
+    "version": "2024-04-01",
+    "supersedes": [],
+    "amends": [],
+    "repeals": [],
+    "effective_from": "2024-04-01",
+    "changed_clause_ids": [
+      "RBI-DOR-2024-03#1.1"
+    ],
+    "applies_to": [
+      "NBFC-ICC"
+    ],
+    "snapshot_tag": "corpus-2026-09-01"
+  }
+]

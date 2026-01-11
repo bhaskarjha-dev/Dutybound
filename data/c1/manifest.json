@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_tag": "corpus-2026-11-01",
+  "redistribution_note": "Synthetic excerpts and public regulatory identifiers; synthetic tenant fixtures only.",
+  "files": {
+    "clauses.json": "ffd98ed58b59dcf4a49530ee23ee574c283535bb5497bafe45cb6481c8c8ad2d",
+    "changes.json": "98a37652637023c720b54874de2cd0d9e8fedc7986332dd18ce2715cbcda230f",
+    "tenants.json": "ba04d6f088000b8782524d2e22626c915be3e4cc96f331f79b89e8bc6c53a229"
+  }
+}
