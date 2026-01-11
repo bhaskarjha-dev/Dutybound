@@ -262,7 +262,19 @@ class CoreLoopEngine:
             return CoreLoopCheckpoint(phase="done", state=dict(_finalize_audit(state, tracker)))
 
         passage_objs = [ClauseRecord.model_validate(p) for p in state["passages"]]
-        _ = state["assurance_enabled"]
+        if state["assurance_enabled"]:
+            allowed, block_reason = await self.deps.screen_text(
+                text="\n".join(p.text for p in passage_objs),
+                direction="input",
+            )
+            if not allowed:
+                return _fail(
+                    state,
+                    tracker,
+                    run_state=RunState.FAILED,
+                    reason=ReasonCode.GUARDRAIL_BLOCKED,
+                    message=block_reason or "Guardrail blocked input",
+                )
 
         try:
             extraction, usage = await self.deps.extract_quarantined(
