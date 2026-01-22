@@ -6,6 +6,7 @@ import math
 from typing import Any
 
 import numpy as np
+from fairlearn.metrics import MetricFrame
 from statsmodels.stats.proportion import proportion_confint
 
 
@@ -70,3 +71,41 @@ def wilson_ci(successes: int, total: int, alpha: float = 0.05) -> tuple[float, f
     rate = successes / total
     lo, hi = proportion_confint(successes, total, alpha=alpha, method="wilson")
     return round(rate, 4), round(float(lo), 4), round(float(hi), 4)
+
+
+def compute_metric_frame_slices(
+    records: list[dict[str, Any]],
+) -> dict[str, dict[str, dict[str, float]]]:
+    """Compute Fairlearn MetricFrame pass-rate and INR-cost slices across 4 required dimensions."""
+    if not records:
+        return {}
+    y_true = np.ones(len(records), dtype=int)
+    y_pred = np.array([1 if r["passed"] else 0 for r in records], dtype=int)
+    costs = np.array([float(r.get("cost_inr", 0.0)) for r in records], dtype=float)
+
+    def _accuracy(yt: Any, yp: Any) -> float:
+        return float(np.mean(np.asarray(yt) == np.asarray(yp)))
+
+    def _mean_cost(_yt: Any, idx_vals: Any) -> float:
+        return float(np.mean(idx_vals))
+
+    dims = ("entity_type", "regulator", "circular_length", "language")
+    out: dict[str, dict[str, dict[str, float]]] = {}
+    for dim in dims:
+        sf = [str(r.get(dim, "unknown")) for r in records]
+        mf_acc = MetricFrame(metrics=_accuracy, y_true=y_true, y_pred=y_pred, sensitive_features=sf)
+        mf_cost = MetricFrame(
+            metrics=_mean_cost, y_true=y_true, y_pred=costs, sensitive_features=sf
+        )
+        acc_map: dict[Any, Any] = mf_acc.by_group.to_dict()
+        cost_map: dict[Any, Any] = mf_cost.by_group.to_dict()
+        dim_map: dict[str, dict[str, float]] = {}
+        for group_name, acc_val in acc_map.items():
+            cost_val = cost_map[group_name]
+            dim_map[str(group_name)] = {
+                "pass_rate": round(float(acc_val), 4),
+                "mean_cost_inr": round(float(cost_val), 6),
+                "n": float(sum(1 for g in sf if g == str(group_name))),
+            }
+        out[dim] = dim_map
+    return out
