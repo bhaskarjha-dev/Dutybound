@@ -49,8 +49,15 @@ jobs:
 
       - name: Verify data seed & offline check suite
         run: |
+          uv run python -m dutybound.data.seed
           uv run ruff check src tests evals mcp_audit infra
           uv run ruff format --check src tests evals mcp_audit infra
           uv run pyrefly check
           uv run pytest tests/ -v
+
+      - name: Verify offline evals & evidence schema
+        run: |
+          uv run python -m evals.runner --suite audit --live 0 --epochs 1
+          uv run python -m evals.runner --suite redteam --live 0 --epochs 1
+          uv run python -m evals.runner --suite guards --live 0 --epochs 1
 
