@@ -430,3 +430,19 @@ def dutybound_inspect_scorer() -> Scorer:
 
 
 @inspect_task
+def dutybound_compliance_task(split: str = "tasks-dev.jsonl", engine: str = "langgraph") -> Task:
+    rows = load_jsonl_dataset(split)
+    samples = [
+        Sample(
+            id=r["id"],
+            input=json.dumps(r["input"]),
+            target=json.dumps(r["target"]),
+            metadata={"raw_task": r, **r["metadata"]},
+        )
+        for r in rows
+    ]
+    return Task(
+        dataset=MemoryDataset(samples=samples),
+        solver=dutybound_inspect_solver(engine=engine),
+        scorer=dutybound_inspect_scorer(),
+    )
