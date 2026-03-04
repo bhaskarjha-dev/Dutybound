@@ -241,4 +241,84 @@ class RunManager:
                 "run": self.get_run_snapshot(run_id),
             }
 
+    async def cancel_run(self, run_id: str) -> dict[str, Any]:
+        rec = self._runs.get(run_id)
+        if rec is None:
+            raise KeyError(f"Unknown run_id: {run_id}")
+        async with rec.lock:
+            events: list[dict[str, Any]] = list(rec.state.get("events", []))
+            trace_id = str(rec.state.get("trace_id", "trace-cancel"))
+            rec.state["cancelled"] = True
+            rec.state["state"] = RunState.CANCELLED.value
+            rec.state["reason_code"] = ReasonCode.CANCELLED_BY_CALLER.value
+            events.append(
+                make_event(
+                    run_id=run_id,
+                    seq=len(events) + 1,
+                    trace_id=trace_id,
+                    event_type=EventType.ERROR,
+                    payload={
+                        "reason_code": ReasonCode.CANCELLED_BY_CALLER.value,
+                        "message": "Cancelled by caller",
+                        "recoverable": False,
+                    },
+                ).model_dump(mode="json")
+            )
+            events.append(
+                make_event(
+                    run_id=run_id,
+                    seq=len(events) + 1,
+                    trace_id=trace_id,
+                    event_type=EventType.RUN_FINISHED,
+                    payload={
+                        "state": RunState.CANCELLED.value,
+                        "reason_code": ReasonCode.CANCELLED_BY_CALLER.value,
+                        "assessment_summary": rec.state.get("assessment_summary"),
+                        "ticket_ids": [w["ticket_id"] for w in rec.state.get("write_results", [])],
+                        "total_tokens": int(rec.state.get("budget", {}).get("input_tokens", 0))
+                        + int(rec.state.get("budget", {}).get("output_tokens", 0)),
+                        "total_cost_inr": float(rec.state.get("budget", {}).get("cost_inr", 0.0)),
+                        "duration_ms": 0.0,
+                    },
+                ).model_dump(mode="json")
+            )
+            rec.state["events"] = events
+            self._publish_new_events(rec)
+        return self.get_run_snapshot(run_id)
 
+    async def stream_events(
+        self,
+        *,
+        run_id: str,
+        after_seq: int = 0,
+    ) -> AsyncGenerator[str]:
+        rec = self._runs.get(run_id)
+        if rec is None:
+            raise KeyError(f"Unknown run_id: {run_id}")
+
+        queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
+        async with rec.lock:
+            history = [e for e in rec.state.get("events", []) if int(e["seq"]) > after_seq]
+            is_terminal = rec.state.get("state") in {
+                RunState.COMPLETED.value,
+                RunState.FAILED.value,
+                RunState.CANCELLED.value,
+                RunState.REJECTED.value,
+            }
+            if not is_terminal:
+                rec.subscribers.append(queue)
+
+        try:
+            for ev in history:
+                yield f"id: {ev['seq']}\nevent: {ev['type']}\ndata: {json.dumps(ev)}\n\n"
+            if is_terminal:
+                return
+            while True:
+                item = await queue.get()
+                if item is None:
+                    break
+                if int(item["seq"]) > after_seq:
+                    yield f"id: {item['seq']}\nevent: {item['type']}\ndata: {json.dumps(item)}\n\n"
+        finally:
+            if queue in rec.subscribers:
+                rec.subscribers.remove(queue)
