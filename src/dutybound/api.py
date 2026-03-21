@@ -5,7 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
+from a2a.server.request_handlers import DefaultRequestHandler
+from a2a.server.routes.agent_card_routes import create_agent_card_routes
+from a2a.server.routes.fastapi_routes import add_a2a_routes_to_fastapi
+from a2a.server.routes.jsonrpc_routes import create_jsonrpc_routes
+from a2a.server.tasks import InMemoryTaskStore
+from a2a.utils.constants import AGENT_CARD_WELL_KNOWN_PATH
 from fastapi.responses import JSONResponse, StreamingResponse
+from dutybound.a2a.executor import DutyboundAgentExecutor, build_a2a_agent_card
 from pydantic import BaseModel, Field
 
 from dutybound.approvals.receipts import UnauthorizedApprovalError, WriteGrantSigner
@@ -53,6 +60,14 @@ def create_app(*, base_url: str = "http://127.0.0.1:8000", pg_pool: Any | None =
     app.state.run_manager = run_manager
     app.include_router(issuer.build_router())
     app.include_router(build_c3_http_router(backend=c3_backend), prefix="/c3")
+    agent_card = build_a2a_agent_card(base_url=base_url)
+    executor = DutyboundAgentExecutor(run_manager)
+    request_handler = DefaultRequestHandler(agent_executor=executor, task_store=InMemoryTaskStore(), agent_card=agent_card)
+    add_a2a_routes_to_fastapi(
+        app,
+        agent_card_routes=create_agent_card_routes(agent_card=agent_card, card_url=AGENT_CARD_WELL_KNOWN_PATH),
+        jsonrpc_routes=create_jsonrpc_routes(request_handler=request_handler, rpc_url="/a2a", enable_v0_3_compat=False),
+    )
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
