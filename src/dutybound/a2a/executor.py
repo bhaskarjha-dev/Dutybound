@@ -1,4 +1,4 @@
-"""A2A executor mapping Dutybound awaiting_approval strictly to working state."""
+"""A2A v1.0 executor mapping Dutybound awaiting_approval strictly to working state."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def _dict_to_value(data: dict[str, Any]) -> Value:
 
 
 def build_a2a_agent_card(*, base_url: str) -> AgentCard:
-    """Construct the protobuf A2A AgentCard served at /.well-known/agent-card.json."""
+    """Construct the protobuf A2A v1.0 AgentCard served at /.well-known/agent-card.json."""
     clean_base = base_url.rstrip("/")
     return AgentCard(
         name="Dutybound Compliance Agent",
@@ -54,7 +54,7 @@ def build_a2a_agent_card(*, base_url: str) -> AgentCard:
             AgentInterface(
                 url=f"{clean_base}/a2a",
                 protocol_binding="JSONRPC",
-                protocol_version="0.3",
+                protocol_version="1.0",
             )
         ],
         capabilities=AgentCapabilities(
@@ -116,7 +116,7 @@ def _parse_a2a_input(context: RequestContext) -> dict[str, Any]:
 
 
 class DutyboundAgentExecutor(AgentExecutor):
-    """Executes Dutybound compliance runs via A2A, surfacing approvals as working."""
+    """Executes Dutybound compliance runs via A2A v1.0, surfacing approvals as working."""
 
     def __init__(
         self,

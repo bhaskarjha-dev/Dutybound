@@ -1,7 +1,7 @@
 {
   "name": "Dutybound Compliance Agent",
   "description": "Regulatory change-impact compliance agent for RBI and SEBI circulars with quarantined extraction and cryptographic human approvals.",
-  "protocolVersion": "0.3.0",
+  "protocolVersion": "1.0",
   "version": "0.1.0",
   "url": "http://localhost:8000/a2a",
   "capabilities": {
