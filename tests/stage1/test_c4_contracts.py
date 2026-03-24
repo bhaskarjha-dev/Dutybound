@@ -42,8 +42,8 @@ async def test_c4_canonical_recordings_conform_to_schema(tmp_path: Path) -> None
             assert types[-1] == "run.finished"
 
 
-def test_c4_agent_card_declares_draft_protocol_and_oauth() -> None:
+def test_c4_agent_card_declares_a2a_v1_and_oauth() -> None:
     card = json.loads((ROOT / "contracts" / "c4" / "agent-card.json").read_text(encoding="utf-8"))
-    assert card["protocolVersion"] == "0.3.0"
+    assert card["protocolVersion"] == "1.0"
     assert card["skills"][0]["id"] == "regulatory_change_impact"
     assert "oauth2" in card["securitySchemes"]
