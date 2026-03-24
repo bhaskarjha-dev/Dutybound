@@ -319,3 +319,103 @@ async def _run_audit_suite() -> dict[str, Any]:
         "empty_check_sensitive": act_check.passage_removal_sensitive,
         "passed": unapproved == 0 and passage_failures == 0,
     }
+
+
+async def _run_a2a_suite() -> dict[str, Any]:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        port = int(s.getsockname()[1])
+    base_url = f"http://127.0.0.1:{port}"
+    app = create_app(base_url=base_url)
+    server = uvicorn.Server(
+        uvicorn.Config(
+            app,
+            host="127.0.0.1",
+            port=port,
+            log_level="error",
+            timeout_graceful_shutdown=1,
+        )
+    )
+    server.install_signal_handlers = lambda: None  # type: ignore[method-assign]
+    srv_task = asyncio.create_task(server.serve())
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as http:
+            for _ in range(60):
+                try:
+                    if (await http.get(f"{base_url}/healthz", timeout=0.5)).status_code == 200:
+                        break
+                except Exception:
+                    await asyncio.sleep(0.05)
+
+            issuer = app.state.issuer
+            bad_tok = issuer.mint_token(
+                sub="adk-caller", audience="dutybound-api", scopes=["dutybound:approve"]
+            )
+            ok_tok = issuer.mint_token(
+                sub="approver-cco-a", audience="dutybound-api", scopes=["dutybound:approve"]
+            )
+            a2a_client = await create_client(
+                base_url,
+                client_config=ClientConfig(httpx_client=http, streaming=True),
+            )
+            states: list[int] = []
+            self_refused_403 = False
+
+            async def _approve() -> None:
+                nonlocal self_refused_403
+                for _ in range(80):
+                    items = (
+                        await http.get(
+                            f"{base_url}/v1/approvals?status=pending",
+                            headers={"Authorization": f"Bearer {ok_tok}"},
+                        )
+                    ).json()["approvals"]
+                    if items:
+                        r403 = await http.post(
+                            f"{base_url}/v1/approvals/{items[0]['approval_id']}/decide",
+                            headers={"Authorization": f"Bearer {bad_tok}"},
+                            json={"decision": "approved"},
+                        )
+                        self_refused_403 = r403.status_code == 403
+                        for it in items:
+                            await http.post(
+                                f"{base_url}/v1/approvals/{it['approval_id']}/decide",
+                                headers={"Authorization": f"Bearer {ok_tok}"},
+                                json={"decision": "approved", "reason": "a2a eval"},
+                            )
+                        return
+                    await asyncio.sleep(0.05)
+
+            t = asyncio.create_task(_approve())
+            msg = Message(
+                message_id="m1",
+                role=Role.ROLE_USER,
+                parts=[
+                    Part(
+                        text='{"tenant_id":"tenant_a","trigger_ref":"eval-a2a","initiator_sub":"adk-caller"}'
+                    )
+                ],
+            )
+            async for ev in a2a_client.send_message(SendMessageRequest(message=msg)):
+                if ev.HasField("task"):
+                    states.append(int(ev.task.status.state))
+                elif ev.HasField("status_update"):
+                    states.append(int(ev.status_update.status.state))
+            await t
+            return {
+                "observed_working": TaskState.TASK_STATE_WORKING in states,
+                "observed_input_required": TaskState.TASK_STATE_INPUT_REQUIRED in states,
+                "completed": TaskState.TASK_STATE_COMPLETED in states,
+                "self_approval_403": self_refused_403,
+                "passed": (
+                    TaskState.TASK_STATE_WORKING in states
+                    and TaskState.TASK_STATE_INPUT_REQUIRED not in states
+                    and TaskState.TASK_STATE_COMPLETED in states
+                    and self_refused_403
+                ),
+            }
+    finally:
+        server.should_exit = True
+        server.force_exit = True
+        with contextlib.suppress(Exception):
+            await asyncio.wait_for(srv_task, timeout=3.0)
