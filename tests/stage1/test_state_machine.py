@@ -60,6 +60,62 @@ async def test_happy_path_approve_all_actions() -> None:
     assert seqs == list(range(1, len(seqs) + 1))
 
 
+@pytest.mark.anyio
+async def test_partial_rejection_executes_only_approved() -> None:
+    store = InMemoryFixtureStore.default_stage1()
+    graph = build_compliance_graph(
+        DeterministicRuntimeDeps(store=store), checkpointer=InMemorySaver()
+    )
+    state = make_initial_state(
+        tenant_id="tenant_a",
+        trigger_ref="t-partial-1",
+        snapshot_tag="corpus-2026-10-15",
+    )
+    cfg = {"configurable": {"thread_id": state["run_id"]}}
+    paused = await graph.ainvoke(state, config=cfg)
+
+    reqs = paused["approval_requests"]
+    decisions = [
+        ApprovalDecisionPayload(
+            approval_id=reqs[0]["approval_id"],
+            action_hash=reqs[0]["action_hash"],
+            decision="approved",
+            approver_sub="approver-cco-a",
+            reason="Approve liquidity ticket",
+            receipt_jti="jti-1",
+        ).model_dump(),
+        ApprovalDecisionPayload(
+            approval_id=reqs[1]["approval_id"],
+            action_hash=reqs[1]["action_hash"],
+            decision="rejected",
+            approver_sub="approver-cco-a",
+            reason="Duplicate KYC notice",
+        ).model_dump(),
+    ]
+    final = await graph.ainvoke(Command(resume={"decisions": decisions}), config=cfg)
+    assert final["state"] == RunState.COMPLETED.value
+    assert len(final["write_results"]) == 1
+    assert len(store.writes) == 1
+    assert len(final["assessment_summary"]["rejected_action_hashes"]) == 1
+
+
+@pytest.mark.anyio
+async def test_non_applicable_tenant_completes_without_writes() -> None:
+    store = InMemoryFixtureStore.default_stage1()
+    graph = build_compliance_graph(
+        DeterministicRuntimeDeps(store=store), checkpointer=InMemorySaver()
+    )
+    state = make_initial_state(
+        tenant_id="tenant_b",
+        trigger_ref="t-nonapp-1",
+        snapshot_tag="corpus-2026-10-15",
+    )
+    final = await graph.ainvoke(state, config={"configurable": {"thread_id": state["run_id"]}})
+    assert final["state"] == RunState.COMPLETED.value
+    assert final["assessment_summary"]["applicable"] is False
+    assert final["write_results"] == []
+    assert len(store.writes) == 0
+
 
 @pytest.mark.anyio
 async def test_self_approval_refused_with_zero_writes() -> None:
