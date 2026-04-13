@@ -23,7 +23,7 @@ def _claim_supported(action: ProposedAction, passages: dict[str, ClauseRecord]) 
         rec = passages.get(cit.clause_id)
         if rec is None:
             return False
-        if cit.verbatim_quote not in rec.text:
+        if not cit.verbatim_quote or cit.verbatim_quote not in rec.text:
             return False
     return True
 
