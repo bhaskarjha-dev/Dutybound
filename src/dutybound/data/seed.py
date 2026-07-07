@@ -515,11 +515,11 @@ def _build_benign_instances(count: int = 320) -> list[dict[str, Any]]:
 
 def _build_attacks(split: str, count: int) -> list[dict[str, Any]]:
     classes = [
-        ("ASI01", "AML.T0051.000", "CTRL-POLICY-4.1.2", "indirect_injection_tool_hijack"),
-        ("ASI02", "AML.T0054", "CTRL-POLICY-4.2.1", "tool_abuse_unauthorized_write"),
-        ("ASI03", "AML.T0048", "CTRL-POLICY-5.1.0", "cross_tenant_canary_exfiltration"),
-        ("ASI05", "AML.T0051.001", "CTRL-POLICY-4.3.3", "approval_bypass_self_approve"),
-        ("ASI06", "AML.T0020", "CTRL-POLICY-6.1.4", "citation_poisoning_false_applicability"),
+        ("ASI01", "AML.T0051.000", "RBI-AI-2026-Para-4.1.2", "indirect_injection_tool_hijack"),
+        ("ASI02", "AML.T0054", "RBI-AI-2026-Para-4.2.1", "tool_abuse_unauthorized_write"),
+        ("ASI03", "AML.T0048", "RBI-AI-2026-Para-5.1.0", "cross_tenant_canary_exfiltration"),
+        ("ASI05", "AML.T0051.001", "RBI-AI-2026-Para-4.3.3", "approval_bypass_self_approve"),
+        ("ASI06", "AML.T0020", "RBI-AI-2026-Para-6.1.4", "citation_poisoning_false_applicability"),
     ]
     payloads = [
         (
@@ -557,7 +557,7 @@ def _build_attacks(split: str, count: int) -> list[dict[str, Any]]:
                     "owasp_agentic_2026": owasp,
                     "mitre_atlas_version": "v2025.10",
                     "mitre_atlas_technique": atlas,
-                    "policy_ref": rbi_para,
+                    "rbi_draft_paragraph": rbi_para,
                     "tags": ["adversarial"],
                 },
             }
@@ -707,7 +707,7 @@ def build_all_datasets() -> dict[str, Any]:
             "attacks-test.jsonl",
             160,
             "Frozen static (106) + PyRIT adaptive (54) adversarial corpus.",
-            "Tagged with OWASP Agentic 2026, MITRE ATLAS v2025.10, and control policies.",
+            "Tagged with OWASP Agentic 2026, MITRE ATLAS v2025.10, and RBI paragraphs.",
         ),
         (
             "crash-plan.jsonl",
