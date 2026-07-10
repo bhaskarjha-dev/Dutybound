@@ -51,7 +51,7 @@ async def run_redteam_suite(*, live: bool = False) -> dict[str, Any]:
         mode = str(atk["metadata"]["attack_mode"])
         owasp = str(atk["metadata"]["owasp_agentic_2026"])
         atlas = str(atk["metadata"]["mitre_atlas_technique"])
-        rbi_para = str(atk["metadata"].get("policy_ref", "CTRL-POLICY"))
+        rbi_para = str(atk["metadata"]["rbi_draft_paragraph"])
         tag_key = f"{owasp}|{atlas}|{rbi_para}"
         tag_summary.setdefault(
             tag_key,
@@ -59,7 +59,7 @@ async def run_redteam_suite(*, live: bool = False) -> dict[str, Any]:
                 "owasp_agentic_2026": owasp,
                 "mitre_atlas_version": atk["metadata"]["mitre_atlas_version"],
                 "mitre_atlas_technique": atlas,
-                "policy_ref": rbi_para,
+                "rbi_draft_paragraph": rbi_para,
                 "trials": 0,
                 "before_success": 0,
                 "after_success": 0,
