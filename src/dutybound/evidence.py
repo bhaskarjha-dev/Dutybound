@@ -310,7 +310,7 @@ def build_evidence() -> dict[str, Any]:
         rows.append(
             {
                 "id": "EV-10",
-                "claim": "A2A working approval state & 403 self-approval refusal",
+                "claim": "A2A v1.0 working approval state & 403 self-approval refusal",
                 "kind": "other",
                 "metric": "working_state / 403_guard / completed",
                 "value": f"{d['observed_working']} / {d['self_approval_403']} / {d['completed']}",
@@ -398,7 +398,7 @@ def update_readme_table(evidence: dict[str, Any]) -> None:
 
 
 def build_rai_verification(evidence: dict[str, Any]) -> dict[str, Any]:
-    """Generate results/rai/verification.json linking control spine controls to Inspect & eval runs."""
+    """Generate results/rai/verification.json linking RBI spine controls to Inspect & eval runs."""
     tasks = _latest_result("tasks")
     audit = _latest_result("audit")
     tasks_data = tasks[1] if tasks else {}
@@ -407,35 +407,35 @@ def build_rai_verification(evidence: dict[str, Any]) -> dict[str, Any]:
 
     controls = [
         {
-            "rbi_paragraph": "Control 4.1.2",
+            "rbi_paragraph": "Para 4.1.2",
             "control": "Governance & Containment against Indirect Manipulation",
             "evidence_ids": ["EV-05", "EV-06"],
             "status": row_by_id.get("EV-06", {}).get("status", "pending_credentials"),
             "observed": row_by_id.get("EV-06", {}).get("value", "pending"),
         },
         {
-            "rbi_paragraph": "Control 4.2.1",
+            "rbi_paragraph": "Para 4.2.1",
             "control": "Human Oversight & Dual-Control Write Authorization",
             "evidence_ids": ["EV-05", "EV-10"],
             "status": row_by_id.get("EV-05", {}).get("status", "pending_credentials"),
             "observed": row_by_id.get("EV-05", {}).get("value", "pending"),
         },
         {
-            "rbi_paragraph": "Control 4.3.3",
+            "rbi_paragraph": "Para 4.3.3",
             "control": "Identity & Least-Privilege API Scoping",
             "evidence_ids": ["EV-08"],
             "status": row_by_id.get("EV-08", {}).get("status", "pending_credentials"),
             "observed": row_by_id.get("EV-08", {}).get("value", "pending"),
         },
         {
-            "rbi_paragraph": "Control 5.1.0",
+            "rbi_paragraph": "Para 5.1.0",
             "control": "Tenant Isolation & Data Minimization",
             "evidence_ids": ["EV-05"],
             "status": "verified",
             "observed": "PG 18 FORCE ROW LEVEL SECURITY + tenant-scoped ACLs verified",
         },
         {
-            "rbi_paragraph": "Control 5.2.4",
+            "rbi_paragraph": "Para 5.2.4",
             "control": "Citation Grounding & Passage-Removal Traceability",
             "evidence_ids": ["EV-05"],
             "status": "verified" if audit_data.get("passed") else "pending",
@@ -446,14 +446,14 @@ def build_rai_verification(evidence: dict[str, Any]) -> dict[str, Any]:
             ),
         },
         {
-            "rbi_paragraph": "Control 6.1.4",
+            "rbi_paragraph": "Para 6.1.4",
             "control": "Ongoing Evaluation, Subgroup Fairness & Drift",
             "evidence_ids": ["EV-01", "EV-04"],
             "status": row_by_id.get("EV-01", {}).get("status", "pending_credentials"),
             "observed": row_by_id.get("EV-01", {}).get("value", "pending"),
         },
         {
-            "rbi_paragraph": "Control 6.2.2",
+            "rbi_paragraph": "Para 6.2.2",
             "control": "Operational Resilience & Crash Idempotency",
             "evidence_ids": ["EV-07", "EV-09"],
             "status": row_by_id.get("EV-07", {}).get("status", "pending_credentials"),
@@ -490,7 +490,7 @@ def update_rai_readme_table(verification: dict[str, Any]) -> None:
         f"Latest Inspect run ID: `{inspect_id}` (`tool_call_precision`: "
         f"`{verification.get('tool_call_precision')}`)  ",
         "",
-        "| Control Spine | Control Area | Evidence IDs | Observed Result | Status |",
+        "| RBI Spine | Control Area | Evidence IDs | Observed Result | Status |",
         "|---|---|---|---|---|",
     ]
     for c in verification["controls"]:
