@@ -1,4 +1,4 @@
-"""Embedded OAuth 2.1 / OIDC issuer and resource-server token verifier."""
+"""Embedded OAuth 2.1 / OIDC issuer and RFC 9728 resource-server token verifier."""
 
 from __future__ import annotations
 
@@ -228,7 +228,7 @@ class OAuthTokenVerifier:
         return dict(claims)
 
     def protected_resource_metadata(self, resource_url: str, scopes: list[str]) -> dict[str, Any]:
-        """OAuth 2.0 Protected Resource Metadata document."""
+        """RFC 9728 OAuth 2.0 Protected Resource Metadata document."""
         return {
             "resource": resource_url,
             "authorization_servers": [self.issuer_url],
