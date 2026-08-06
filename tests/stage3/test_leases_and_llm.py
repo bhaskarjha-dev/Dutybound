@@ -1,4 +1,4 @@
-"""Stage 3 tests: PG FOR UPDATE SKIP LOCKED leases, LLM exact cache."""
+"""Stage 3 tests: PG FOR UPDATE SKIP LOCKED leases, LLM exact cache, MCP v2 compliance."""
 
 from __future__ import annotations
 
@@ -12,6 +12,8 @@ import pytest
 from dutybound.db import apply_migrations, create_async_pool, get_database_url
 from dutybound.leases.manager import PostgresLeaseManager
 from dutybound.llm import LLMRouter
+from dutybound.oauth.issuer import LocalOAuthIssuer, OAuthTokenVerifier
+from dutybound.servers.citeright_stub import RegulatoryRetrievalBackend, build_c3_mcp_server
 
 
 @pytest.mark.anyio
@@ -106,3 +108,24 @@ async def test_llm_router_rls_exact_cache_roundtrip() -> None:
         assert resp_a.cache_hit is True
         assert json.loads(resp_a.text) == {"ok": True}
         assert await router._get_cached("tenant_b", ck) is None
+
+
+@pytest.mark.anyio
+async def test_mcp_v2_disables_deprecated_roots_sampling_logging() -> None:
+    issuer = LocalOAuthIssuer()
+    verifier = OAuthTokenVerifier(
+        expected_audience="citeright-c3",
+        public_key=issuer.keys.public_key,
+    )
+    server = build_c3_mcp_server(
+        backend=RegulatoryRetrievalBackend(),
+        verifier=verifier,
+        issuer_url="http://127.0.0.1:8000",
+        resource_url="http://127.0.0.1:8000/c3-mcp/mcp",
+    )
+    tools = await server.list_tools()
+    tool_names = [t.name for t in tools]
+    assert tool_names == ["search_circulars", "get_passage"]
+    # Verify zero deprecated SSE apps or extra sampling/roots prompts/resources
+    assert len(await server.list_resources()) == 0
+    assert len(await server.list_prompts()) == 0
