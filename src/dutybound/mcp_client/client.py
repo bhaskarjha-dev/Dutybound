@@ -1,38 +1,92 @@
-"""CiteRight HTTP/SSE MCP retrieval client on the 2024-11-05 specification."""
+"""Official MCP v2 stateless Streamable HTTP client with 1-scope-per-tool OAuth tokens."""
 
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
 from typing import Any
 
-import httpx
+import httpx2
+from mcp.client.session import ClientSession
+from mcp.client.streamable_http import streamable_http_client
 
-from dutybound.models import CircularChange, ClauseRecord, PassageHit
+from dutybound.oauth.issuer import LocalOAuthIssuer
 
 
-class CiteRightMCPClient:
-    """Client for CiteRight regulatory retrieval endpoints (2024-11-05)."""
+class StatelessMCPClient:
+    """Stateless Streamable HTTP MCP v2 client (zero Roots/Sampling/Logging/HTTP+SSE)."""
 
-    def __init__(self, *, base_url: str, timeout_s: float = 15.0) -> None:
-        self.base_url = base_url.rstrip("/")
-        self.timeout_s = timeout_s
+    def __init__(
+        self,
+        *,
+        issuer: LocalOAuthIssuer,
+        subject: str = "agent-dutybound",
+    ) -> None:
+        self.issuer = issuer
+        self.subject = subject
 
-    async def get_changes(self, since: str | None = None) -> list[CircularChange]:
-        async with httpx.AsyncClient(timeout=self.timeout_s) as client:
-            resp = await client.get(f"{self.base_url}/v1/changes", params={"since": since})
-            resp.raise_for_status()
-            return [CircularChange.model_validate(c) for c in resp.json().get("changes", [])]
+    async def call_tool(
+        self,
+        *,
+        mcp_url: str,
+        audience: str,
+        required_scope: str,
+        tool_name: str,
+        arguments: dict[str, Any],
+        tenant_id: str | None = None,
+        http_client: httpx2.AsyncClient | None = None,
+        http_client_factory: Callable[[dict[str, str]], httpx2.AsyncClient] | None = None,
+    ) -> dict[str, Any]:
+        """Mint an audience-bound single-scope token and execute one stateless MCP v2 tool call."""
+        token = self.issuer.mint_token(
+            sub=self.subject,
+            audience=audience,
+            scopes=[required_scope],
+            tenant_id=tenant_id,
+        )
+        headers = {"Authorization": f"Bearer {token}"}
 
-    async def search_circulars(self, *, query: str, top_k: int = 5) -> list[PassageHit]:
-        async with httpx.AsyncClient(timeout=self.timeout_s) as client:
-            resp = await client.get(f"{self.base_url}/v1/search", params={"query": query, "top_k": top_k})
-            resp.raise_for_status()
-            return [PassageHit.model_validate(h) for h in resp.json().get("hits", [])]
+        owns_client = http_client is None
+        if http_client is not None:
+            client = http_client
+            client.headers.update(headers)
+        elif http_client_factory is not None:
+            client = http_client_factory(headers)
+            owns_client = True
+        else:
+            client = httpx2.AsyncClient(headers=headers, timeout=20.0)
+            owns_client = True
 
-    async def get_passage(self, *, passage_id: str) -> ClauseRecord | None:
-        async with httpx.AsyncClient(timeout=self.timeout_s) as client:
-            resp = await client.get(f"{self.base_url}/v1/passages/{passage_id}")
-            if resp.status_code == 404:
-                return None
-            resp.raise_for_status()
-            data: dict[str, Any] = resp.json()
-            return ClauseRecord.model_validate(data["clause"]) if data.get("found") else None
+        err_msg: str | None = None
+        parsed_result: dict[str, Any] | None = None
+        try:
+            async with (
+                streamable_http_client(mcp_url, http_client=client) as (read_s, write_s),
+                ClientSession(read_s, write_s) as session,
+            ):
+                await session.initialize()
+                result = await session.call_tool(tool_name, arguments=arguments)
+                if result.is_error:
+                    msg = " ".join(getattr(c, "text", str(c)) for c in (result.content or []))
+                    err_msg = msg or f"MCP tool {tool_name} failed"
+                elif result.structured_content is not None:
+                    sc = result.structured_content
+                    if isinstance(sc, dict) and "result" in sc and len(sc) == 1:
+                        parsed_result = {"result": sc["result"]}
+                    else:
+                        parsed_result = dict(sc)
+                else:
+                    texts = [getattr(c, "text", "") for c in (result.content or [])]
+                    joined = "".join(texts).strip()
+                    if joined.startswith("{") or joined.startswith("["):
+                        parsed_result = {"result": json.loads(joined)}
+                    else:
+                        parsed_result = {"result": joined}
+        finally:
+            if owns_client:
+                await client.aclose()
+
+        if err_msg is not None:
+            raise PermissionError(err_msg)
+        assert parsed_result is not None
+        return parsed_result

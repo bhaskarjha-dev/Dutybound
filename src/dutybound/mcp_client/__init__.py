@@ -1,5 +1,5 @@
-"""CiteRight MCP retrieval client (2024-11-05 spec)."""
+"""MCP v2 client exports."""
 
-from dutybound.mcp_client.client import CiteRightMCPClient
+from dutybound.mcp_client.client import StatelessMCPClient
 
-__all__ = ["CiteRightMCPClient"]
+__all__ = ["StatelessMCPClient"]
