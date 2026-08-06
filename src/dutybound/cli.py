@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("migrate", help="Apply PostgreSQL database migrations")
     sub.add_parser("seed", help="Seed local C1 corpus and synthetic tenants")
     sub.add_parser("demo", help="Run deterministic offline end-to-end demo")
-    serve_p = sub.add_parser("serve", help="Run FastAPI + A2A v1.0 server")
+    serve_p = sub.add_parser("serve", help="Run FastAPI + MCP v2 + A2A v1.0 server")
     serve_p.add_argument("--host", default="127.0.0.1")
     serve_p.add_argument("--port", type=int, default=int(os.getenv("PORT", "8000")))
 
