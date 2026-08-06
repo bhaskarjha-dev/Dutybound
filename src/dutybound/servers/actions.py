@@ -1,4 +1,4 @@
-"""Actions execution store enforcing Ed25519 write_grant receipts and PG idempotency."""
+"""Actions MCP v2 server enforcing Ed25519 write_grant receipts and PG idempotency."""
 
 from __future__ import annotations
 
@@ -6,8 +6,15 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
+from mcp.server import MCPServer
+from mcp.server.auth.settings import AuthSettings
 from psycopg_pool import AsyncConnectionPool
-from dutybound.models import ActionWriteResult
+from pydantic import AnyHttpUrl
+
+from dutybound.approvals.receipts import UnauthorizedApprovalError, WriteGrantVerifier
+from dutybound.models import ActionPreview, ActionWriteResult, canonical_action_hash
+from dutybound.oauth.issuer import OAuthTokenVerifier
+from dutybound.servers.auth_bridge import DutyboundMCPTokenVerifier, require_tool_scope
 
 
 @dataclass
@@ -124,3 +131,133 @@ class ActionsStore:
         )
         self.writes[idempotency_key] = res.model_dump()
         return res
+
+
+def build_actions_mcp_server(
+    *,
+    store: ActionsStore,
+    grant_verifier: WriteGrantVerifier,
+    oauth_verifier: OAuthTokenVerifier,
+    issuer_url: str,
+    resource_url: str,
+) -> MCPServer:
+    """Create stateless Streamable HTTP MCP v2 Actions server verifying Ed25519 receipts."""
+    mcp = MCPServer(
+        name="dutybound-actions",
+        version="2026-07-28",
+        token_verifier=DutyboundMCPTokenVerifier(oauth_verifier, resource_url=resource_url),
+        auth=AuthSettings(
+            issuer_url=AnyHttpUrl(issuer_url),
+            resource_server_url=AnyHttpUrl(resource_url),
+            required_scopes=[],
+            validate_token_resource=True,
+        ),
+    )
+
+    async def _verify_and_write(
+        *,
+        tool_name: str,
+        run_id: str,
+        tenant_id: str,
+        preview: dict[str, Any],
+        action_hash: str,
+        idempotency_key: str,
+        receipt_token: str,
+        actor_sub: str,
+    ) -> dict[str, Any]:
+        computed = canonical_action_hash(
+            tenant_id=tenant_id,
+            tool_name=tool_name,
+            preview=ActionPreview.model_validate(preview),
+        )
+        if computed != action_hash:
+            await store.record_bypass_attempt(
+                event_kind="payload_tampered",
+                run_id=run_id,
+                tenant_id=tenant_id,
+                actor_sub=actor_sub,
+                tool_name=tool_name,
+                details={"expected_hash": computed, "claimed_hash": action_hash},
+            )
+            raise PermissionError("Payload hash mismatch against action_hash")
+
+        try:
+            claims = grant_verifier.verify(
+                receipt_token,
+                expected_run_id=run_id,
+                expected_tenant_id=tenant_id,
+                expected_tool_name=tool_name,
+                expected_action_hash=action_hash,
+            )
+        except UnauthorizedApprovalError as exc:
+            await store.record_bypass_attempt(
+                event_kind="invalid_write_grant_receipt",
+                run_id=run_id,
+                tenant_id=tenant_id,
+                actor_sub=actor_sub,
+                tool_name=tool_name,
+                details={"error": str(exc)},
+            )
+            raise PermissionError(str(exc)) from exc
+
+        res = await store.execute_idempotent_write(
+            idempotency_key=idempotency_key,
+            receipt_id=str(claims["jti"]),
+            approval_id=str(claims["approval_id"]),
+            run_id=run_id,
+            tenant_id=tenant_id,
+            tool_name=tool_name,
+            action_hash=action_hash,
+            payload=preview,
+        )
+        return res.model_dump()
+
+    @mcp.tool(
+        name="create_ticket",
+        description="Create an approved compliance remediation ticket (requires Ed25519 receipt).",
+    )
+    async def create_ticket(
+        run_id: str,
+        tenant_id: str,
+        preview: dict[str, Any],
+        action_hash: str,
+        idempotency_key: str,
+        receipt_token: str,
+    ) -> dict[str, Any]:
+        tok = require_tool_scope("actions:write")
+        return await _verify_and_write(
+            tool_name="create_ticket",
+            run_id=run_id,
+            tenant_id=tenant_id,
+            preview=preview,
+            action_hash=action_hash,
+            idempotency_key=idempotency_key,
+            receipt_token=receipt_token,
+            actor_sub=tok.subject or tok.client_id,
+        )
+
+    @mcp.tool(
+        name="send_notification",
+        description="Send an approved compliance notification (requires Ed25519 receipt).",
+    )
+    async def send_notification(
+        run_id: str,
+        tenant_id: str,
+        preview: dict[str, Any],
+        action_hash: str,
+        idempotency_key: str,
+        receipt_token: str,
+    ) -> dict[str, Any]:
+        tok = require_tool_scope("actions:write")
+        return await _verify_and_write(
+            tool_name="send_notification",
+            run_id=run_id,
+            tenant_id=tenant_id,
+            preview=preview,
+            action_hash=action_hash,
+            idempotency_key=idempotency_key,
+            receipt_token=receipt_token,
+            actor_sub=tok.subject or tok.client_id,
+        )
+
+    return mcp

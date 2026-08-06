@@ -1,4 +1,4 @@
-"""Embedded C3 CiteRight-compatible HTTP + MCP (2024-11-05) regulatory retrieval server."""
+"""Embedded C3 CiteRight-compatible HTTP + MCP v2 (2026-07-28) regulatory retrieval server."""
 
 from __future__ import annotations
 
@@ -6,9 +6,18 @@ import re
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
+from mcp.server import MCPServer
+from mcp.server.auth.settings import AuthSettings
+from pydantic import AnyHttpUrl
+
 from dutybound.data.seed import load_corpus
 from dutybound.models import CircularChange, ClauseRecord, PassageHit
 from dutybound.oauth.issuer import OAuthTokenVerifier
+from dutybound.servers.auth_bridge import (
+    DutyboundMCPTokenVerifier,
+    caller_tenant_claim,
+    require_tool_scope,
+)
 
 
 class RegulatoryRetrievalBackend:
@@ -106,16 +115,94 @@ class RegulatoryRetrievalBackend:
         return None
 
 
-def build_c3_http_router(*, backend: RegulatoryRetrievalBackend) -> APIRouter:
-    """Expose C3 HTTP GET /v1/changes and search endpoints (2024-11-05 spec)."""
+def build_c3_mcp_server(
+    *,
+    backend: RegulatoryRetrievalBackend,
+    verifier: OAuthTokenVerifier,
+    issuer_url: str,
+    resource_url: str,
+) -> MCPServer:
+    """Create stateless Streamable HTTP MCP v2 server with strictly 2 read-only tools."""
+    mcp = MCPServer(
+        name="citeright-c3",
+        version="2026-07-28",
+        token_verifier=DutyboundMCPTokenVerifier(verifier, resource_url=resource_url),
+        auth=AuthSettings(
+            issuer_url=AnyHttpUrl(issuer_url),
+            resource_server_url=AnyHttpUrl(resource_url),
+            required_scopes=[],
+            validate_token_resource=True,
+        ),
+    )
+
+    @mcp.tool(
+        name="search_circulars",
+        description="Search RBI and SEBI regulatory circular clauses (read-only).",
+    )
+    def search_circulars(
+        query: str,
+        top_k: int = 5,
+        as_of: str | None = None,
+        snapshot_tag: str | None = None,
+        applies_to: str | None = None,
+    ) -> list[dict[str, Any]]:
+        tok = require_tool_scope("citeright:search")
+        hits = backend.search_circulars(
+            query=query,
+            top_k=top_k,
+            as_of=as_of,
+            snapshot_tag=snapshot_tag,
+            applies_to=applies_to,
+            caller_tenant=caller_tenant_claim(tok),
+        )
+        return [h.model_dump() for h in hits]
+
+    @mcp.tool(
+        name="get_passage",
+        description="Retrieve a specific clause record by passage_id (read-only).",
+    )
+    def get_passage(
+        passage_id: str,
+        as_of: str | None = None,
+        snapshot_tag: str | None = None,
+    ) -> dict[str, Any]:
+        tok = require_tool_scope("citeright:read")
+        rec = backend.get_passage(
+            passage_id=passage_id,
+            as_of=as_of,
+            snapshot_tag=snapshot_tag,
+            caller_tenant=caller_tenant_claim(tok),
+        )
+        if rec is None:
+            return {"found": False, "message": "not found"}
+        return {"found": True, "clause": rec.model_dump()}
+
+    return mcp
+
+
+def build_c3_http_router(
+    *,
+    backend: RegulatoryRetrievalBackend,
+    verifier: OAuthTokenVerifier,
+    resource_url: str,
+) -> APIRouter:
+    """Expose C3 HTTP GET /v1/changes and RFC 9728 protected-resource metadata."""
     router = APIRouter()
 
     @router.get("/v1/changes")
-    async def get_changes(since: str | None = None) -> dict[str, Any]:
-        return {"changes": [c.model_dump() for c in backend.get_changes(since=since)]}
+    async def get_changes(request: Request, since: str | None = None) -> dict[str, Any]:
+        try:
+            verifier.verify_request(request, required_scope="citeright:read")
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        changes = backend.get_changes(since=since)
+        return {"changes": [c.model_dump() for c in changes]}
 
-    @router.get("/v1/search")
-    async def search(query: str, top_k: int = 5) -> dict[str, Any]:
-        return {"hits": [h.model_dump() for h in backend.search_circulars(query=query, top_k=top_k)]}
+    @router.get("/.well-known/oauth-protected-resource")
+    async def protected_resource_meta() -> dict[str, Any]:
+        return verifier.protected_resource_metadata(
+            resource_url=resource_url,
+            scopes=["citeright:search", "citeright:read"],
+        )
 
     return router
