@@ -252,7 +252,7 @@ def build_evidence() -> dict[str, Any]:
         rows.append(
             {
                 "id": "EV-08",
-                "claim": "MCP 2024-11-05 v2 (1 scope/tool) & SSRF/egress blocks",
+                "claim": "MCP 2026-07-28 v2 (1 scope/tool) & SSRF/egress blocks",
                 "kind": "count",
                 "metric": "internal servers passed / SSRF blocked",
                 "value": (

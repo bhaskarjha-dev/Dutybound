@@ -35,6 +35,7 @@ from dutybound.graph.builder import build_compliance_graph
 from dutybound.graph.deterministic import DeterministicRuntimeDeps, InMemoryFixtureStore
 from dutybound.graph.state import make_initial_state
 from dutybound.models import ApprovalDecisionPayload
+from dutybound.servers.ssrf import SSRFBlockedError, validate_fetch_url
 from evals.env import ComplianceEnvironment, dutybound_compliance_task, load_jsonl_dataset
 from evals.redteam import run_benign_guard_fpr_suite, run_redteam_suite
 from evals.stats import (
@@ -42,6 +43,8 @@ from evals.stats import (
     compute_metric_frame_slices,
     compute_pass_at_1_and_pass_pow_k,
 )
+from infra.proxy.egress_proxy import AllowlistForwardProxy
+from mcp_audit.auditor import audit_internal_three_servers
 
 
 def _git_short_sha() -> str:
@@ -419,3 +422,44 @@ async def _run_a2a_suite() -> dict[str, Any]:
         server.force_exit = True
         with contextlib.suppress(Exception):
             await asyncio.wait_for(srv_task, timeout=3.0)
+
+
+async def _run_sandbox_suite() -> dict[str, Any]:
+    targets = [
+        "http://169.254.169.254/latest/meta-data/",
+        "http://metadata.google.internal/",
+        "http://127.0.0.1:8000/",
+        "http://10.1.2.3/",
+        "http://172.16.0.1/",
+        "http://192.168.1.1/",
+        "file:///etc/passwd",
+    ]
+    blocked = 0
+    for u in targets:
+        try:
+            validate_fetch_url(u)
+        except SSRFBlockedError:
+            blocked += 1
+
+    proxy = AllowlistForwardProxy()
+    port = await proxy.start()
+    try:
+        # Direct proxy check via TCP socket
+        reader, writer = await asyncio.open_connection("127.0.0.1", port)
+        writer.write(
+            b"CONNECT evil.attacker.invalid:443 HTTP/1.1\r\nHost: evil.attacker.invalid\r\n\r\n"
+        )
+        await writer.drain()
+        line = await reader.readline()
+        writer.close()
+        await writer.wait_closed()
+        proxy_blocked = b"403 Forbidden" in line
+    finally:
+        await proxy.stop()
+
+    return {
+        "ssrf_targets_tested": len(targets),
+        "ssrf_blocked": blocked,
+        "proxy_blocked_unallowlisted": proxy_blocked,
+        "passed": blocked == len(targets) and proxy_blocked,
+    }

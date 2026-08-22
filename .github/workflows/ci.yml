@@ -58,6 +58,8 @@ jobs:
       - name: Verify offline evals & evidence schema
         run: |
           uv run python -m evals.runner --suite audit --live 0 --epochs 1
+          uv run python -m evals.runner --suite tools --live 0 --epochs 1
+          uv run python -m evals.runner --suite sandbox --live 0 --epochs 1
           uv run python -m evals.runner --suite redteam --live 0 --epochs 1
           uv run python -m evals.runner --suite guards --live 0 --epochs 1
 
