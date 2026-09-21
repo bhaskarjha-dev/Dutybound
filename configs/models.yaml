@@ -30,7 +30,7 @@ aliases:
         model: "claude-sonnet-4-6"
   guard:
     provider: "gcp-model-armor"
-    model: "model-armor-v3"
+    model: "model-armor-v4"
     template_env: "MODEL_ARMOR_TEMPLATE"
     project_env: "GCP_PROJECT_ID"
     location: "us-central1"
