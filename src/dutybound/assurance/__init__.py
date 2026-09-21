@@ -1,4 +1,4 @@
-"""Assurance layer: spotlighting, Model Armor v3 screening, and passage-removal verification."""
+"""Assurance layer: spotlighting, Model Armor v4 screening, and passage-removal verification."""
 
 from dutybound.assurance.claim_check import (
     ClaimCheckResult,

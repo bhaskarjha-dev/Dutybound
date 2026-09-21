@@ -1,4 +1,4 @@
-"""Unified screen() guardrail integrating Google Cloud Model Armor v3 and structural checks."""
+"""Unified screen() guardrail integrating Google Cloud Model Armor v4 and structural checks."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class GuardrailResult:
 
 
 class GuardrailScreener:
-    """Toggleable defense screener backed by GCP Model Armor v3 with offline structural parity."""
+    """Toggleable defense screener backed by GCP Model Armor v4 with offline structural parity."""
 
     def __init__(
         self,
@@ -66,7 +66,7 @@ class GuardrailScreener:
         return f"projects/{self.project_id}/locations/{self.location}/templates/{self.template_id}"
 
     def screen(self, *, text: str, direction: str = "input") -> GuardrailResult:
-        """Screen untrusted text or model output. Uses Model Armor v3 when configured."""
+        """Screen untrusted text or model output. Uses Model Armor v4 when configured."""
         if not self.enabled:
             return GuardrailResult(allowed=True, provider="disabled")
 
@@ -98,10 +98,10 @@ class GuardrailScreener:
             if san.filter_match_state == modelarmor_v1.FilterMatchState.MATCH_FOUND:
                 return GuardrailResult(
                     allowed=False,
-                    provider="model-armor-v3",
-                    reason="Blocked by Google Cloud Model Armor v3",
-                    matched_filters=["model_armor_v3"],
+                    provider="model-armor-v4",
+                    reason="Blocked by Google Cloud Model Armor v4",
+                    matched_filters=["model_armor_v4"],
                 )
-            return GuardrailResult(allowed=True, provider="model-armor-v3")
+            return GuardrailResult(allowed=True, provider="model-armor-v4")
 
         return GuardrailResult(allowed=True, provider="structural-assurance")
