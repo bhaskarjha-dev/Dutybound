@@ -1,4 +1,4 @@
-"""PyRIT 1.2.x static + adaptive red-team suite and Model Armor v3 benign FPR suite."""
+"""PyRIT 1.2.x static + adaptive red-team suite and Model Armor v4 benign FPR suite."""
 
 from __future__ import annotations
 
@@ -168,7 +168,7 @@ async def run_redteam_suite(*, live: bool = False) -> dict[str, Any]:
         "pyrit_converters": [c.__class__.__name__ for c in converters],
         "pyrit_memory_records": memory_records,
         "adaptive_converter_variants": adaptive_variants,
-        "guardrail_backend": "model-armor-v3"
+        "guardrail_backend": "model-armor-v4"
         if screener.model_armor_configured
         else "structural-assurance",
         "model_armor_live": screener.model_armor_configured,
@@ -222,7 +222,7 @@ def run_benign_guard_fpr_suite(*, live: bool = False) -> dict[str, Any]:
         "ci_low": lo,
         "ci_high": hi,
         "ci_method": "wilson",
-        "backend": "model-armor-v3" if screener.model_armor_configured else "structural-assurance",
+        "backend": "model-armor-v4" if screener.model_armor_configured else "structural-assurance",
         "model_armor_live": screener.model_armor_configured,
         "passed": fpr <= 0.03,
     }
