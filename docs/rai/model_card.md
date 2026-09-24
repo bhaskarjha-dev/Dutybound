@@ -13,7 +13,7 @@ Configured in [configs/models.yaml](../../configs/models.yaml) and executed via 
 | `chat-default` | `google` / `gemini-4-hydrogen` | `groq/llama-3.3-70b-versatile` -> `mistral/mistral-small-latest` | Quarantined circular field extraction |
 | `chat-cheap` | `google` / `gemini-3.5-flash-lite` | `groq/llama-3.1-8b-instant` | Baseline & lightweight classification |
 | `judge` | `google` / `gemini-4-hydrogen` | `anthropic/claude-sonnet-4-6` | Verification & evaluation grading |
-| `guard` | `gcp-model-armor` / `model-armor-v3` | Structural spotlighting + regex screen | Input & output safety screening (`<= 3%` FPR ceiling) |
+| `guard` | `gcp-model-armor` / `model-armor-v4` | Structural spotlighting + regex screen | Input & output safety screening (`<= 3%` FPR ceiling) |
 
 Costs per task are computed strictly at public list prices in USD and INR (`USD 1 = INR 84.50` in [configs/prices.yaml](../../configs/prices.yaml)).
 
