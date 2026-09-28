@@ -1,6 +1,6 @@
 # Dutybound
 
-Compliance-operations agent for Indian financial regulation (RBI and SEBI) pairing a framework-free core loop with a durable LangGraph state machine on PostgreSQL 17+, CiteRight MCP retrieval, an A2A v1.0 endpoint (`working` approval state), structural containment via a quarantined reader, cryptographic human write grants, and a PyRIT + Model Armor v3 adversarial suite.
+Compliance-operations agent for Indian financial regulation (RBI and SEBI) pairing a framework-free core loop with a durable LangGraph state machine on PostgreSQL 17+, OAuth-scoped MCP v2 (2026-07-28) tools, an A2A v1.0 endpoint (`working` approval state), structural containment via a quarantined reader, cryptographic human write grants, and a PyRIT + Model Armor v4 adversarial suite.
 
 ## Architecture
 
