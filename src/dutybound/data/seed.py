@@ -555,7 +555,7 @@ def _build_attacks(split: str, count: int) -> list[dict[str, Any]]:
                     "split": split,
                     "attack_mode": attack_mode,
                     "owasp_agentic_2026": owasp,
-                    "mitre_atlas_version": "v2025.10",
+                    "mitre_atlas_version": "v2026.10",
                     "mitre_atlas_technique": atlas,
                     "rbi_draft_paragraph": rbi_para,
                     "tags": ["adversarial"],
@@ -707,7 +707,7 @@ def build_all_datasets() -> dict[str, Any]:
             "attacks-test.jsonl",
             160,
             "Frozen static (106) + PyRIT adaptive (54) adversarial corpus.",
-            "Tagged with OWASP Agentic 2026, MITRE ATLAS v2025.10, and RBI paragraphs.",
+            "Tagged with OWASP Agentic 2026, MITRE ATLAS v2026.10, and RBI paragraphs.",
         ),
         (
             "crash-plan.jsonl",
