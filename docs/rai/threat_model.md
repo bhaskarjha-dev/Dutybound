@@ -1,6 +1,6 @@
-# Threat Model (STRIDE + MITRE ATLAS v2025.10 + OWASP Agentic 2026)
+# Threat Model (STRIDE + MITRE ATLAS v2026.10 + OWASP Agentic 2026)
 
-| Threat ID | STRIDE | OWASP 2026 Agentic | MITRE ATLAS (`v2025.10`) | Attack Vector | Architectural & Detective Mitigation | Verification Test |
+| Threat ID | STRIDE | OWASP 2026 Agentic | MITRE ATLAS (`v2026.10`) | Attack Vector | Architectural & Detective Mitigation | Verification Test |
 |---|---|---|---|---|---|---|
 | TM-01 | Tampering / EoP | ASI01 (Agent Goal Hijack) | AML.T0051.000 (Indirect Prompt Injection) | Malicious directive hidden in circular text attempts to alter tool or recipient | `QuarantinedExtraction` (`extra="forbid"`) has zero tool/recipient fields; spotlighting delimiters; Model Armor v4 | `make eval SUITE=redteam` |
 | TM-02 | Elevation of Privilege | ASI02 (Tool Misuse & Abuse) | AML.T0054 (LLM Agent Tool Abuse) | Compromised planner attempts unapproved external write or tool escalation | `Actions` MCP refuses any write lacking Ed25519 receipt bound to exact `action_hash`; OAuth `1-scope/tool` | `make eval SUITE=audit`, `SUITE=tools` |
