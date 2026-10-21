@@ -1,0 +1,62 @@
+networks:
+  internal_net:
+    driver: bridge
+    internal: true
+  egress_net:
+    driver: bridge
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: dutybound
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dutybound-dev-pw}
+      POSTGRES_DB: dutybound
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dutybound -d dutybound"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  egress_proxy:
+    build: .
+    command: ["python", "-m", "infra.proxy.egress_proxy"]
+    networks:
+      - internal_net
+      - egress_net
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  dutybound:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      egress_proxy:
+        condition: service_started
+    environment:
+      PORT: "8000"
+      DATABASE_URL: postgresql://dutybound:${POSTGRES_PASSWORD:-dutybound-dev-pw}@postgres:5432/dutybound
+      HTTP_PROXY: http://egress_proxy:8888
+      HTTPS_PROXY: http://egress_proxy:8888
+      DUTYBOUND_ISSUER_URL: http://dutybound:8000
+      CITERIGHT_MCP_URL: ${CITERIGHT_MCP_URL:-http://dutybound:8000/mcp/c3}
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - internal_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  pgdata:
