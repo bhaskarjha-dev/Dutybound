@@ -17,6 +17,7 @@ from dutybound.db import apply_migrations, ensure_windows_selector_event_loop, g
 from dutybound.graph.builder import build_compliance_graph
 from dutybound.graph.deterministic import DeterministicRuntimeDeps, InMemoryFixtureStore
 from dutybound.graph.state import make_initial_state
+from dutybound.hygiene import audit_repo_hygiene
 from dutybound.models import ClauseRecord, ProposedAction
 
 
@@ -89,11 +90,16 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("migrate", help="Apply PostgreSQL database migrations")
     sub.add_parser("seed", help="Seed local C1 corpus and synthetic tenants")
     sub.add_parser("demo", help="Run deterministic offline end-to-end demo")
+    sub.add_parser("check-hygiene", help="Verify repo secrets, workflow SHAs, and JSON schemas")
     serve_p = sub.add_parser("serve", help="Run FastAPI + MCP v2 + A2A v1.0 server")
     serve_p.add_argument("--host", default="127.0.0.1")
     serve_p.add_argument("--port", type=int, default=int(os.getenv("PORT", "8000")))
 
     args = parser.parse_args(argv)
+    if args.command == "check-hygiene":
+        report = audit_repo_hygiene()
+        print(json.dumps(report, indent=2))
+        return 0 if report["passed"] else 1
     if args.command == "migrate":
         dsn = get_database_url()
         applied = asyncio.run(apply_migrations(dsn))

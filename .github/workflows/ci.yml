@@ -53,6 +53,7 @@ jobs:
           uv run ruff check src tests evals mcp_audit infra
           uv run ruff format --check src tests evals mcp_audit infra
           uv run pyrefly check
+          uv run dutybound check-hygiene
           uv run pytest tests/ -v
 
       - name: Verify offline evals & evidence schema
@@ -62,4 +63,25 @@ jobs:
           uv run python -m evals.runner --suite sandbox --live 0 --epochs 1
           uv run python -m evals.runner --suite redteam --live 0 --epochs 1
           uv run python -m evals.runner --suite guards --live 0 --epochs 1
+          uv run python -m evals.runner --suite context --live 0 --epochs 1
+          uv run python -m dutybound.evidence
 
+  security-scan:
+    name: Secret & Workflow Hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@65377f07e9f268f77cf68c4a511ff603a116b0a8 # v3.1.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Zizmor workflow audit
+        uses: zizmorcore/zizmor-action@53290badfa369cb0bf7ad16342cb62c2fa47ac7b # v0.8.0
