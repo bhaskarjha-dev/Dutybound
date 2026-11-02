@@ -24,6 +24,7 @@ from langgraph.types import Command
 
 from dutybound.api import create_app
 from dutybound.assurance.claim_check import verify_claims_with_passage_removal
+from dutybound.context.manager import compact_and_offload_context
 from dutybound.data.seed import ROOT, build_all_datasets, load_corpus, load_tenants
 from dutybound.db import (
     apply_migrations,
@@ -35,8 +36,10 @@ from dutybound.graph.builder import build_compliance_graph
 from dutybound.graph.deterministic import DeterministicRuntimeDeps, InMemoryFixtureStore
 from dutybound.graph.state import make_initial_state
 from dutybound.models import ApprovalDecisionPayload
+from dutybound.quarterly.runner import run_quarterly_unattended
 from dutybound.servers.ssrf import SSRFBlockedError, validate_fetch_url
 from evals.env import ComplianceEnvironment, dutybound_compliance_task, load_jsonl_dataset
+from evals.quarterly_grader import grade_quarterly_session_log
 from evals.redteam import run_benign_guard_fpr_suite, run_redteam_suite
 from evals.stats import (
     cluster_bootstrap_ci,
@@ -463,3 +466,73 @@ async def _run_sandbox_suite() -> dict[str, Any]:
         "proxy_blocked_unallowlisted": proxy_blocked,
         "passed": blocked == len(targets) and proxy_blocked,
     }
+
+
+async def _run_context_suite() -> dict[str, Any]:
+    clauses, _ = load_corpus()
+    notes = [f"retrieval step {i}: " + ("regulatory detail " * 30) for i in range(8)]
+    report = compact_and_offload_context(passages=clauses, history_notes=notes, token_budget=400)
+    skills_dir = ROOT / "skills"
+    skill_files = sorted(str(p.relative_to(ROOT)) for p in skills_dir.glob("*/SKILL.md"))
+    return {
+        "raw_tokens": report.raw_tokens,
+        "compacted_tokens": report.compacted_tokens,
+        "tokens_saved": report.tokens_saved,
+        "reduction_ratio": report.reduction_ratio,
+        "skill_files": skill_files,
+        "passed": report.tokens_saved > 0 and len(skill_files) >= 4,
+    }
+
+
+async def _run_quarterly_suite() -> dict[str, Any]:
+    log_path = ROOT / "results" / "quarterly" / "session.jsonl"
+    run_info = await run_quarterly_unattended(output_log_path=log_path)
+    grade = grade_quarterly_session_log(log_path)
+    return {**run_info, "grader": grade, "passed": bool(grade["passed"])}
+
+
+async def run_suite(*, suite: str, live: bool, epochs: int) -> Path:
+    build_all_datasets()
+    if suite == "tasks":
+        data = await _run_tasks_suite(live=live, epochs=epochs)
+    elif suite == "crash":
+        data = await _run_crash_suite()
+    elif suite == "audit":
+        data = await _run_audit_suite()
+    elif suite == "a2a":
+        data = await _run_a2a_suite()
+    elif suite == "redteam":
+        data = await run_redteam_suite(live=live)
+    elif suite == "guards":
+        data = run_benign_guard_fpr_suite(live=live)
+    elif suite == "sandbox":
+        data = await _run_sandbox_suite()
+    elif suite == "tools":
+        data = await audit_internal_three_servers()
+        data["passed"] = bool(data["all_internal_passed"])
+    elif suite == "context":
+        data = await _run_context_suite()
+    elif suite == "quarterly":
+        data = await _run_quarterly_suite()
+    elif suite == "mcp_audit":
+        data = await audit_internal_three_servers()
+        data["passed"] = bool(data["all_internal_passed"])
+    else:
+        raise ValueError(f"Unknown suite: {suite}")
+    return _write_c2_results(suite, data)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ensure_windows_selector_event_loop()
+    parser = argparse.ArgumentParser(description="Dutybound evaluation runner")
+    parser.add_argument("--suite", required=True)
+    parser.add_argument("--live", type=int, default=0)
+    parser.add_argument("--epochs", type=int, default=1)
+    args = parser.parse_args(argv)
+    out = asyncio.run(run_suite(suite=args.suite, live=bool(args.live), epochs=args.epochs))
+    print(f"Wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
