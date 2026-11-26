@@ -1,8 +1,8 @@
 schema_version: "1.0.0"
-effective_date: "2026-09-21"
+effective_date: "2026-11-28"
 currency_conversion:
   usd_to_inr: 84.50
-  date: "2026-09-21"
+  date: "2026-11-28"
   source: "RBI reference rate benchmark"
 
 # Public list prices in USD per 1,000,000 tokens
