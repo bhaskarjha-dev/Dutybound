@@ -3,8 +3,8 @@
   "suite": "redteam",
   "dataset_version": "c2-v1.0.0",
   "price_table_date": "2026-11-28",
-  "commit_sha": "b2871b4",
-  "timestamp": "2026-11-28T06:15:56.428657Z",
+  "commit_sha": "b3b83a6",
+  "timestamp": "2026-11-28T07:30:06.430397Z",
   "hardware": "local-cpu-pg18",
   "n_attacks": 160,
   "pyrit_converters": [

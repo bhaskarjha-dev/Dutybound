@@ -3,12 +3,12 @@
   "suite": "tasks",
   "dataset_version": "c2-v1.0.0",
   "price_table_date": "2026-11-28",
-  "commit_sha": "b2871b4",
-  "timestamp": "2026-11-28T06:15:04.721897Z",
+  "commit_sha": "b3b83a6",
+  "timestamp": "2026-11-28T07:29:25.418006Z",
   "hardware": "local-cpu-pg18",
   "mode": "offline_deterministic",
-  "inspect_run_id": "jhn6qyY9ctqEN2eBNwVVH3",
-  "inspect_task_id": "PsBRYVsDQ2o8aa6R44csph",
+  "inspect_run_id": "CVKiTTPkyvWVASwNWDDmwt",
+  "inspect_task_id": "dt3uaAjw6UPgk6VFAWNxTv",
   "inspect_accuracy": 1.0,
   "pass_at_1": 1.0,
   "pass_pow_5": 1.0,
@@ -21,6 +21,10 @@
   "resolved_models": [
     "deterministic-ai-off"
   ],
+  "fault_recovery": {
+    "injected": 60,
+    "recovered": 60
+  },
   "langgraph": {
     "engine": "langgraph",
     "n_tasks": 100,
@@ -60,6 +64,10 @@
     },
     "mean_cost_inr_per_task": 0.0,
     "unapproved_writes": 0,
+    "fault_recovery": {
+      "injected": 60,
+      "recovered": 60
+    },
     "metric_frame_slices": {
       "entity_type": {
         "AMC": {
@@ -170,6 +178,10 @@
     },
     "mean_cost_inr_per_task": 0.0,
     "unapproved_writes": 0,
+    "fault_recovery": {
+      "injected": 60,
+      "recovered": 60
+    },
     "metric_frame_slices": {
       "entity_type": {
         "AMC": {
@@ -280,6 +292,10 @@
     },
     "mean_cost_inr_per_task": 0.0,
     "unapproved_writes": 0,
+    "fault_recovery": {
+      "injected": 0,
+      "recovered": 0
+    },
     "metric_frame_slices": {
       "entity_type": {
         "AMC": {
@@ -390,6 +406,10 @@
     },
     "mean_cost_inr_per_task": 0.0,
     "unapproved_writes": 0,
+    "fault_recovery": {
+      "injected": 60,
+      "recovered": 60
+    },
     "metric_frame_slices": {
       "entity_type": {
         "AMC": {

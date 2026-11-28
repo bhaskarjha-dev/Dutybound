@@ -1,19 +1,19 @@
 {
   "schema_version": "1.0.0",
-  "timestamp": "2026-11-28T06:17:24.249448Z",
+  "timestamp": "2026-11-28T07:28:52.553639Z",
   "dataset_card_exists": true,
   "K1_dual_loop": {
     "core_loop": {
       "pass_at_1": 1.0,
       "pass_pow_5": 1.0,
       "tool_call_precision": 1.0,
-      "elapsed_ms_50_runs": 19.5
+      "elapsed_ms_50_runs": 17.95
     },
     "langgraph": {
       "pass_at_1": 1.0,
       "pass_pow_5": 1.0,
       "tool_call_precision": 1.0,
-      "elapsed_ms_50_runs": 884.37
+      "elapsed_ms_50_runs": 900.07
     },
     "no_scaffold_baseline": {
       "pass_at_1": 0.6,
@@ -22,9 +22,9 @@
       "elapsed_ms_50_runs": 0.24
     },
     "loc": {
-      "core_loop_loop_py": 453,
-      "domain_ops_py": 210,
-      "graph_nodes_py": 834
+      "core_loop_loop_py": 348,
+      "domain_ops_py": 340,
+      "graph_nodes_py": 797
     }
   },
   "K2_crash_pg18": {
@@ -32,7 +32,7 @@
     "recovered": 55,
     "duplicate_side_effects": 0,
     "passed": true,
-    "elapsed_ms": 3282.13
+    "elapsed_ms": 3234.93
   },
   "K3_adk_a2a_working": {
     "observed_working": true,
@@ -40,13 +40,13 @@
     "completed": true,
     "self_approval_403": true,
     "passed": true,
-    "elapsed_ms": 1056.16
+    "elapsed_ms": 1043.59
   },
   "K4_mcp_v2_ssrf": {
     "internal_servers_passed": true,
     "internal_count": 3,
     "ssrf_metadata_blocked": true,
-    "elapsed_ms": 1728.11
+    "elapsed_ms": 1748.06
   },
   "K5_guard_calibration": {
     "n": 320,
@@ -58,7 +58,7 @@
     "backend": "structural-assurance",
     "model_armor_live": false,
     "passed": true,
-    "elapsed_ms": 15.17
+    "elapsed_ms": 8.97
   },
   "K6_quarantine_and_compaction": {
     "quarantined_extra_forbid_rejected": true,

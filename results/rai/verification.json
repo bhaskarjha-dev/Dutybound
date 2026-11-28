@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-11-28T06:19:44.025304Z",
-  "commit_sha": "51cee580d765bbd7a0e4bfbef75be11446373d2a",
-  "inspect_run_id": "jhn6qyY9ctqEN2eBNwVVH3",
-  "inspect_task_id": "PsBRYVsDQ2o8aa6R44csph",
+  "generated_at": "2026-11-28T07:31:00.384375Z",
+  "commit_sha": "b3b83a690194189343c8dafc2a0babd5c7b74b10",
+  "inspect_run_id": "CVKiTTPkyvWVASwNWDDmwt",
+  "inspect_task_id": "dt3uaAjw6UPgk6VFAWNxTv",
   "inspect_accuracy": 1.0,
   "tool_call_precision": 1.0,
   "passage_removal_grounding": {

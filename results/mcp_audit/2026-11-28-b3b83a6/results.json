@@ -3,15 +3,15 @@
   "suite": "mcp_audit",
   "dataset_version": "c2-v1.0.0",
   "price_table_date": "2026-11-28",
-  "commit_sha": "b2871b4",
-  "timestamp": "2026-11-28T06:17:06.215742Z",
+  "commit_sha": "b3b83a6",
+  "timestamp": "2026-11-28T07:30:59.008265Z",
   "hardware": "local-cpu-pg18",
   "internal_servers_audited": 3,
   "all_internal_passed": true,
   "findings": [
     {
       "server": "citeright-c3",
-      "url": "http://127.0.0.1:63194/c3-mcp/mcp",
+      "url": "http://127.0.0.1:55460/c3-mcp/mcp",
       "checks": {
         "MCP-AUTH-01_stateless_streamable_http": true,
         "MCP-AUTH-02_no_deprecated_primitives": true,
@@ -26,7 +26,7 @@
     },
     {
       "server": "dutybound-catalogue",
-      "url": "http://127.0.0.1:63194/catalogue-mcp/mcp",
+      "url": "http://127.0.0.1:55460/catalogue-mcp/mcp",
       "checks": {
         "MCP-AUTH-01_stateless_streamable_http": true,
         "MCP-AUTH-02_no_deprecated_primitives": true,
@@ -41,7 +41,7 @@
     },
     {
       "server": "dutybound-actions",
-      "url": "http://127.0.0.1:63194/actions-mcp/mcp",
+      "url": "http://127.0.0.1:55460/actions-mcp/mcp",
       "checks": {
         "MCP-AUTH-01_stateless_streamable_http": true,
         "MCP-AUTH-02_no_deprecated_primitives": true,

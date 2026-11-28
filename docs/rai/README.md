@@ -13,7 +13,7 @@ This packet implements governance controls anchored on the RBI June 2026 draft g
 ## Empirical Verification Status
 
 <!-- RAI_VERIFICATION_START -->
-Latest Inspect run ID: `jhn6qyY9ctqEN2eBNwVVH3` (`tool_call_precision`: `1.0`)  
+Latest Inspect run ID: `CVKiTTPkyvWVASwNWDDmwt` (`tool_call_precision`: `1.0`)  
 
 | RBI Spine | Control Area | Evidence IDs | Observed Result | Status |
 |---|---|---|---|---|

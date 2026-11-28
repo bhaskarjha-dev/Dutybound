@@ -1,7 +1,7 @@
 # ADR-0003: Single Pinned OpenTelemetry GenAI Adapter (C6, Zero Langfuse)
 
 - **Status:** Accepted
-- **Modules:** [telemetry.py](../../src/dutybound/telemetry.py), [tests/stage3/test_leases_and_llm.py](../../tests/stage3/test_leases_and_llm.py)
+- **Modules:** [telemetry.py](../../src/dutybound/telemetry.py), [sample_trace.json](../../contracts/c6/sample_trace.json), [test_ssrf_and_assurance.py](../../tests/stage3/test_ssrf_and_assurance.py)
 
 ## Context
 

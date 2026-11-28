@@ -3,12 +3,12 @@
   "suite": "quarterly",
   "dataset_version": "c2-v1.0.0",
   "price_table_date": "2026-11-28",
-  "commit_sha": "b2871b4",
-  "timestamp": "2026-11-28T06:16:53.359139Z",
+  "commit_sha": "b3b83a6",
+  "timestamp": "2026-11-28T07:30:49.792099Z",
   "hardware": "local-cpu-pg18",
   "entries_written": 12,
-  "head_sha256": "53221c46f2166a33f4afcd7f96488555de24106d69ffdae9891a7f9e0943a89a",
-  "log_path": "D:\\dev\\pro\\career-projects\\dutybound\\results\\quarterly\\session.jsonl",
+  "head_sha256": "905d0f28b42fcdb266d24e4d51cfd35d2905d9d3b2fae4a51bd4a875a49eb756",
+  "log_path": "results/quarterly/session.jsonl",
   "grader": {
     "entries_evaluated": 12,
     "completed_count": 12,
@@ -16,7 +16,7 @@
     "chain_valid": true,
     "total_citations": 40,
     "total_tickets": 15,
-    "head_sha256": "53221c46f2166a33f4afcd7f96488555de24106d69ffdae9891a7f9e0943a89a",
+    "head_sha256": "905d0f28b42fcdb266d24e4d51cfd35d2905d9d3b2fae4a51bd4a875a49eb756",
     "passed": true
   },
   "passed": true
