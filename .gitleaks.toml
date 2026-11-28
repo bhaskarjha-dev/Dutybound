@@ -1,0 +1,20 @@
+# Gitleaks configuration for Dutybound.
+# Extends upstream defaults and narrowly allowlists deterministic non-secret identifiers.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist deterministic idempotency keys, Ed25519 type hints, and untracked local caches"
+paths = [
+  '''(?:^|/)\.venv/''',
+  '''(?:^|/)\.pgdata/''',
+  '''(?:^|/)\.pytest_cache/''',
+  '''(?:^|/)\.ruff_cache/''',
+  '''(?:^|/)\.hypothesis/''',
+  '''(?:^|/)\.spec/''',
+]
+regexes = [
+  '''^idem-[0-9a-f]{24}$''',
+  '''^Ed25519PrivateKey$''',
+]
