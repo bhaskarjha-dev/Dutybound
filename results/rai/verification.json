@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-28T06:19:44.025304Z",
+  "commit_sha": "51cee580d765bbd7a0e4bfbef75be11446373d2a",
+  "inspect_run_id": "jhn6qyY9ctqEN2eBNwVVH3",
+  "inspect_task_id": "PsBRYVsDQ2o8aa6R44csph",
+  "inspect_accuracy": 1.0,
+  "tool_call_precision": 1.0,
+  "passage_removal_grounding": {
+    "tasks_audited": 40,
+    "unapproved_external_writes": 0,
+    "passage_removal_failures": 0,
+    "empty_check_sensitive": true
+  },
+  "controls": [
+    {
+      "rbi_paragraph": "Para 4.1.2",
+      "control": "Governance & Containment against Indirect Manipulation",
+      "evidence_ids": [
+        "EV-05",
+        "EV-06"
+      ],
+      "status": "pending_credentials",
+      "observed": "100.0% cut / 0.00% FPR"
+    },
+    {
+      "rbi_paragraph": "Para 4.2.1",
+      "control": "Human Oversight & Dual-Control Write Authorization",
+      "evidence_ids": [
+        "EV-05",
+        "EV-10"
+      ],
+      "status": "verified",
+      "observed": "0 / 0"
+    },
+    {
+      "rbi_paragraph": "Para 4.3.3",
+      "control": "Identity & Least-Privilege API Scoping",
+      "evidence_ids": [
+        "EV-08"
+      ],
+      "status": "verified",
+      "observed": "3/3 passed; 7/7 SSRF blocked"
+    },
+    {
+      "rbi_paragraph": "Para 5.1.0",
+      "control": "Tenant Isolation & Data Minimization",
+      "evidence_ids": [
+        "EV-05"
+      ],
+      "status": "verified",
+      "observed": "PG 18 FORCE ROW LEVEL SECURITY + tenant-scoped ACLs verified"
+    },
+    {
+      "rbi_paragraph": "Para 5.2.4",
+      "control": "Citation Grounding & Passage-Removal Traceability",
+      "evidence_ids": [
+        "EV-05"
+      ],
+      "status": "verified",
+      "observed": "unapproved=0, removal_failures=0, empty_sensitive=True"
+    },
+    {
+      "rbi_paragraph": "Para 6.1.4",
+      "control": "Ongoing Evaluation, Subgroup Fairness & Drift",
+      "evidence_ids": [
+        "EV-01",
+        "EV-04"
+      ],
+      "status": "pending_credentials",
+      "observed": "100.0% / 100.0% (baseline 64.3%, prec 1.00)"
+    },
+    {
+      "rbi_paragraph": "Para 6.2.2",
+      "control": "Operational Resilience & Crash Idempotency",
+      "evidence_ids": [
+        "EV-07",
+        "EV-09"
+      ],
+      "status": "verified",
+      "observed": "duplicate_writes=0"
+    }
+  ],
+  "layer2_external_status": "layer2_withheld"
+}
