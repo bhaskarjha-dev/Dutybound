@@ -15,4 +15,4 @@ In A2A v1.0 delegations (including Google ADK 2.x `RemoteA2aAgent`), `TASK_STATE
 
 ## Verified Outcome (`K3`)
 
-Executed `a2a-sdk 1.3.1` + Google ADK `2.15.1` `RemoteA2aAgent` end-to-end (`1.1 s` in `K3`): observed `TASK_STATE_WORKING = true`, `TASK_STATE_INPUT_REQUIRED = false`, `self_approval_403 = true`, `completed = true` after out-of-band authorized approver decision.
+Executed `a2a-sdk 1.3.1` + Google ADK `2.15.1` `RemoteA2aAgent` end-to-end (`1056.16 ms` in `K3`): observed `TASK_STATE_WORKING = true`, `TASK_STATE_INPUT_REQUIRED = false`, `self_approval_403 = true`, `completed = true` after out-of-band authorized approver decision.

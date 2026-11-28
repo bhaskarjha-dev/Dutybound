@@ -16,5 +16,5 @@ The Model Context Protocol `2026-07-28` authorization revision deprecates legacy
 
 ## Verified Outcome (`K4`, `mcp_audit`, `sandbox`)
 
-- `3/3` internal MCP v2 servers passed all `MCP-AUTH-01..08` probes (`K4`: `1.9 s`).
+- `3/3` internal MCP v2 servers passed all `MCP-AUTH-01..08` probes (`K4`: `1728.11 ms`).
 - `7/7` SSRF test vectors blocked and unallowlisted forward-proxy `CONNECT` blocked with `403 Forbidden`.

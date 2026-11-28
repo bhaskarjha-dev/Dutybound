@@ -32,6 +32,12 @@ flowchart LR
 | A2A v1.0 & SSE Streaming | [api.py](../src/dutybound/api.py), [executor.py](../src/dutybound/a2a/executor.py), [service.py](../src/dutybound/service.py) | `/.well-known/agent-card.json`, JSON-RPC `/a2a` surfacing `awaiting_approval` strictly as `working`, monotonic C4 SSE (`Last-Event-ID` / `?after=<seq>`), and `403` self-approval guard. |
 | Containment, SSRF & Telemetry | [screen.py](../src/dutybound/assurance/screen.py), [claim_check.py](../src/dutybound/assurance/claim_check.py), [ssrf.py](../src/dutybound/servers/ssrf.py), [llm.py](../src/dutybound/llm.py), [telemetry.py](../src/dutybound/telemetry.py), [egress_proxy.py](../infra/proxy/egress_proxy.py) | Spotlighting, `Model Armor v4`, passage-removal claim check, DNS-resolved SSRF blocks, forward allowlist proxy, custom multi-provider `LLMRouter` (`FORCE ROW LEVEL SECURITY` cache, zero LiteLLM), and single C6 OTel GenAI module (zero Langfuse). |
 
-## Empirical Baseline
+## Empirical Stage 1 Baseline (`K1`–`K6`)
 
-Pending final Stage 4 evaluation run.
+Recorded in [k1_k6.json](../results/spikes/k1_k6.json) on local PostgreSQL 18:
+- `K1`: `core_loop` (`19.5 ms` / 50 runs) and `langgraph` (`884.37 ms` / 50 runs) both scored `pass@1 = 1.0`, `pass^5 = 1.0`, `tool_call_precision = 1.0` vs `no_scaffold_baseline` (`0.6`).
+- `K2`: `55/55` PG 18 crash points recovered with `0` duplicate side effects (`3282.13 ms`).
+- `K3`: Google ADK `RemoteA2aAgent` round-trip completed via `working` state (`1056.16 ms`).
+- `K4`: `3/3` MCP v2 servers passed all `MCP-AUTH-01..08` checks + SSRF block (`1728.11 ms`).
+- `K5`: `320` benign items screened with `0` blocks (`15.17 ms`, offline `structural-assurance`).
+- `K6`: Context compaction compressed `1827 -> 544` tokens (`70.22%` reduction), `QuarantinedExtraction` rejected extra tool/recipient keys, and passage removal verified claim grounding (`true`).
