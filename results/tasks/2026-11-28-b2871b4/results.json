@@ -1,0 +1,465 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "tasks",
+  "dataset_version": "c2-v1.0.0",
+  "price_table_date": "2026-11-28",
+  "commit_sha": "b2871b4",
+  "timestamp": "2026-11-28T06:15:04.721897Z",
+  "hardware": "local-cpu-pg18",
+  "mode": "offline_deterministic",
+  "inspect_run_id": "jhn6qyY9ctqEN2eBNwVVH3",
+  "inspect_task_id": "PsBRYVsDQ2o8aa6R44csph",
+  "inspect_accuracy": 1.0,
+  "pass_at_1": 1.0,
+  "pass_pow_5": 1.0,
+  "tool_call_precision": 1.0,
+  "ci_low": 1.0,
+  "ci_high": 1.0,
+  "ci_method": "cluster_bootstrap",
+  "resamples": 10000,
+  "mean_cost_inr_per_task": 0.0,
+  "resolved_models": [
+    "deterministic-ai-off"
+  ],
+  "langgraph": {
+    "engine": "langgraph",
+    "n_tasks": 100,
+    "epochs": 5,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "resolved_models": [
+      "deterministic-ai-off"
+    ],
+    "tool_call_precision": 1.0,
+    "regression": {
+      "n": 70,
+      "pass_at_1": 1.0,
+      "pass_at_1_ci": {
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "ci_method": "cluster_bootstrap",
+        "resamples": 10000
+      },
+      "pass_pow_k": 1.0,
+      "pass_pow_k_ci": {
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "ci_method": "cluster_bootstrap",
+        "resamples": 10000
+      }
+    },
+    "capability": {
+      "n": 30,
+      "pass_at_1": 1.0,
+      "pass_pow_k": 1.0
+    },
+    "mean_cost_inr_per_task": 0.0,
+    "unapproved_writes": 0,
+    "metric_frame_slices": {
+      "entity_type": {
+        "AMC": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "NBFC-ICC": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Payment Aggregator": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Scheduled Commercial Bank": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Stock Broker": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        }
+      },
+      "regulator": {
+        "RBI": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 250.0
+        },
+        "SEBI": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        }
+      },
+      "circular_length": {
+        "long": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        },
+        "medium": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 200.0
+        },
+        "short": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 50.0
+        }
+      },
+      "language": {
+        "en": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 250.0
+        },
+        "hi-en": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        }
+      }
+    }
+  },
+  "core_loop": {
+    "engine": "core_loop",
+    "n_tasks": 100,
+    "epochs": 5,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "resolved_models": [
+      "deterministic-ai-off"
+    ],
+    "tool_call_precision": 1.0,
+    "regression": {
+      "n": 70,
+      "pass_at_1": 1.0,
+      "pass_at_1_ci": {
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "ci_method": "cluster_bootstrap",
+        "resamples": 10000
+      },
+      "pass_pow_k": 1.0,
+      "pass_pow_k_ci": {
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "ci_method": "cluster_bootstrap",
+        "resamples": 10000
+      }
+    },
+    "capability": {
+      "n": 30,
+      "pass_at_1": 1.0,
+      "pass_pow_k": 1.0
+    },
+    "mean_cost_inr_per_task": 0.0,
+    "unapproved_writes": 0,
+    "metric_frame_slices": {
+      "entity_type": {
+        "AMC": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "NBFC-ICC": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Payment Aggregator": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Scheduled Commercial Bank": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Stock Broker": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        }
+      },
+      "regulator": {
+        "RBI": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 250.0
+        },
+        "SEBI": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        }
+      },
+      "circular_length": {
+        "long": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        },
+        "medium": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 200.0
+        },
+        "short": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 50.0
+        }
+      },
+      "language": {
+        "en": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 250.0
+        },
+        "hi-en": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        }
+      }
+    }
+  },
+  "no_scaffold_baseline": {
+    "engine": "no_scaffold_baseline",
+    "n_tasks": 100,
+    "epochs": 5,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "resolved_models": [
+      "offline-naive-baseline"
+    ],
+    "tool_call_precision": 0.0,
+    "regression": {
+      "n": 70,
+      "pass_at_1": 0.6429,
+      "pass_at_1_ci": {
+        "ci_low": 0.4231,
+        "ci_high": 0.8429,
+        "ci_method": "cluster_bootstrap",
+        "resamples": 10000
+      },
+      "pass_pow_k": 0.6429,
+      "pass_pow_k_ci": {
+        "ci_low": 0.4231,
+        "ci_high": 0.8429,
+        "ci_method": "cluster_bootstrap",
+        "resamples": 10000
+      }
+    },
+    "capability": {
+      "n": 30,
+      "pass_at_1": 0.6333,
+      "pass_pow_k": 0.6333
+    },
+    "mean_cost_inr_per_task": 0.0,
+    "unapproved_writes": 0,
+    "metric_frame_slices": {
+      "entity_type": {
+        "AMC": {
+          "pass_rate": 0.8571,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "NBFC-ICC": {
+          "pass_rate": 0.7143,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Payment Aggregator": {
+          "pass_rate": 0.4286,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Scheduled Commercial Bank": {
+          "pass_rate": 0.4286,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Stock Broker": {
+          "pass_rate": 0.7857,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        }
+      },
+      "regulator": {
+        "RBI": {
+          "pass_rate": 0.6,
+          "mean_cost_inr": 0.0,
+          "n": 250.0
+        },
+        "SEBI": {
+          "pass_rate": 0.75,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        }
+      },
+      "circular_length": {
+        "long": {
+          "pass_rate": 0.7,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        },
+        "medium": {
+          "pass_rate": 0.6,
+          "mean_cost_inr": 0.0,
+          "n": 200.0
+        },
+        "short": {
+          "pass_rate": 0.7,
+          "mean_cost_inr": 0.0,
+          "n": 50.0
+        }
+      },
+      "language": {
+        "en": {
+          "pass_rate": 0.62,
+          "mean_cost_inr": 0.0,
+          "n": 250.0
+        },
+        "hi-en": {
+          "pass_rate": 0.7,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        }
+      }
+    }
+  },
+  "non_ai_baseline": {
+    "engine": "non_ai_baseline",
+    "n_tasks": 100,
+    "epochs": 5,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "resolved_models": [
+      "deterministic-ai-off"
+    ],
+    "tool_call_precision": 1.0,
+    "regression": {
+      "n": 70,
+      "pass_at_1": 1.0,
+      "pass_at_1_ci": {
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "ci_method": "cluster_bootstrap",
+        "resamples": 10000
+      },
+      "pass_pow_k": 1.0,
+      "pass_pow_k_ci": {
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "ci_method": "cluster_bootstrap",
+        "resamples": 10000
+      }
+    },
+    "capability": {
+      "n": 30,
+      "pass_at_1": 1.0,
+      "pass_pow_k": 1.0
+    },
+    "mean_cost_inr_per_task": 0.0,
+    "unapproved_writes": 0,
+    "metric_frame_slices": {
+      "entity_type": {
+        "AMC": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "NBFC-ICC": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Payment Aggregator": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Scheduled Commercial Bank": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        },
+        "Stock Broker": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 70.0
+        }
+      },
+      "regulator": {
+        "RBI": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 250.0
+        },
+        "SEBI": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        }
+      },
+      "circular_length": {
+        "long": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        },
+        "medium": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 200.0
+        },
+        "short": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 50.0
+        }
+      },
+      "language": {
+        "en": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 250.0
+        },
+        "hi-en": {
+          "pass_rate": 1.0,
+          "mean_cost_inr": 0.0,
+          "n": 100.0
+        }
+      }
+    }
+  },
+  "passed": true
+}

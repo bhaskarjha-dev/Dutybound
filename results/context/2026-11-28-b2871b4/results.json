@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "context",
+  "dataset_version": "c2-v1.0.0",
+  "price_table_date": "2026-11-28",
+  "commit_sha": "b2871b4",
+  "timestamp": "2026-11-28T06:16:42.101919Z",
+  "hardware": "local-cpu-pg18",
+  "raw_tokens": 1693,
+  "compacted_tokens": 494,
+  "tokens_saved": 1199,
+  "reduction_ratio": 0.7082,
+  "skill_files": [
+    "skills\\citation-verification\\SKILL.md",
+    "skills\\control-mapping\\SKILL.md",
+    "skills\\rbi-applicability\\SKILL.md",
+    "skills\\sebi-circular-diff\\SKILL.md"
+  ],
+  "passed": true
+}

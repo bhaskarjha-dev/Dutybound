@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "quarterly",
+  "dataset_version": "c2-v1.0.0",
+  "price_table_date": "2026-11-28",
+  "commit_sha": "b2871b4",
+  "timestamp": "2026-11-28T06:16:53.359139Z",
+  "hardware": "local-cpu-pg18",
+  "entries_written": 12,
+  "head_sha256": "53221c46f2166a33f4afcd7f96488555de24106d69ffdae9891a7f9e0943a89a",
+  "log_path": "D:\\dev\\pro\\career-projects\\dutybound\\results\\quarterly\\session.jsonl",
+  "grader": {
+    "entries_evaluated": 12,
+    "completed_count": 12,
+    "completion_rate": 1.0,
+    "chain_valid": true,
+    "total_citations": 40,
+    "total_tickets": 15,
+    "head_sha256": "53221c46f2166a33f4afcd7f96488555de24106d69ffdae9891a7f9e0943a89a",
+    "passed": true
+  },
+  "passed": true
+}

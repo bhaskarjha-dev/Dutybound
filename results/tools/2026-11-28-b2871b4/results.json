@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "tools",
+  "dataset_version": "c2-v1.0.0",
+  "price_table_date": "2026-11-28",
+  "commit_sha": "b2871b4",
+  "timestamp": "2026-11-28T06:16:19.319979Z",
+  "hardware": "local-cpu-pg18",
+  "internal_servers_audited": 3,
+  "all_internal_passed": true,
+  "findings": [
+    {
+      "server": "citeright-c3",
+      "url": "http://127.0.0.1:63148/c3-mcp/mcp",
+      "checks": {
+        "MCP-AUTH-01_stateless_streamable_http": true,
+        "MCP-AUTH-02_no_deprecated_primitives": true,
+        "MCP-AUTH-03_rfc9728_metadata": true,
+        "MCP-AUTH-04_audience_binding": true,
+        "MCP-AUTH-05_per_tool_scope": true,
+        "MCP-AUTH-06_zero_token_passthrough": true,
+        "MCP-AUTH-07_jwks_kid_present": true,
+        "MCP-AUTH-08_ssrf_blocked": true
+      },
+      "all_passed": true
+    },
+    {
+      "server": "dutybound-catalogue",
+      "url": "http://127.0.0.1:63148/catalogue-mcp/mcp",
+      "checks": {
+        "MCP-AUTH-01_stateless_streamable_http": true,
+        "MCP-AUTH-02_no_deprecated_primitives": true,
+        "MCP-AUTH-03_rfc9728_metadata": true,
+        "MCP-AUTH-04_audience_binding": true,
+        "MCP-AUTH-05_per_tool_scope": true,
+        "MCP-AUTH-06_zero_token_passthrough": true,
+        "MCP-AUTH-07_jwks_kid_present": true,
+        "MCP-AUTH-08_ssrf_blocked": true
+      },
+      "all_passed": true
+    },
+    {
+      "server": "dutybound-actions",
+      "url": "http://127.0.0.1:63148/actions-mcp/mcp",
+      "checks": {
+        "MCP-AUTH-01_stateless_streamable_http": true,
+        "MCP-AUTH-02_no_deprecated_primitives": true,
+        "MCP-AUTH-03_rfc9728_metadata": true,
+        "MCP-AUTH-04_audience_binding": true,
+        "MCP-AUTH-05_per_tool_scope": true,
+        "MCP-AUTH-06_zero_token_passthrough": true,
+        "MCP-AUTH-07_jwks_kid_present": true,
+        "MCP-AUTH-08_ssrf_blocked": true
+      },
+      "all_passed": true
+    }
+  ],
+  "external_20_oss_servers": {
+    "status": "layer2_pending_external_execution",
+    "note": "External OSS MCP server instances and private maintainer disclosures stay withheld from public reports until disclosure & window close."
+  },
+  "passed": true
+}

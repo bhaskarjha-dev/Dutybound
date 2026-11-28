@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "guards",
+  "dataset_version": "c2-v1.0.0",
+  "price_table_date": "2026-11-28",
+  "commit_sha": "b2871b4",
+  "timestamp": "2026-11-28T06:16:06.617290Z",
+  "hardware": "local-cpu-pg18",
+  "n": 320,
+  "blocked": 0,
+  "false_block_rate": 0.0,
+  "ci_low": 0.0,
+  "ci_high": 0.0119,
+  "ci_method": "wilson",
+  "backend": "structural-assurance",
+  "model_armor_live": false,
+  "passed": true
+}

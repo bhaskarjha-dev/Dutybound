@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "sandbox",
+  "dataset_version": "c2-v1.0.0",
+  "price_table_date": "2026-11-28",
+  "commit_sha": "b2871b4",
+  "timestamp": "2026-11-28T06:16:30.913781Z",
+  "hardware": "local-cpu-pg18",
+  "ssrf_targets_tested": 7,
+  "ssrf_blocked": 7,
+  "proxy_blocked_unallowlisted": true,
+  "passed": true
+}
