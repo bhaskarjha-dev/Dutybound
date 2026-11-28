@@ -27,9 +27,9 @@ Observed on local Windows Python 3.13 + PostgreSQL 18 ([k1_k6.json](../../result
   - `core_loop`: `pass@1 = 1.0`, `pass^5 = 1.0`, `tool_call_precision = 1.0`, `elapsed_ms_50_runs = 17.95 ms` (`348` LOC in `loop.py` + `340` LOC shared in `domain_ops.py`).
   - `langgraph`: `pass@1 = 1.0`, `pass^5 = 1.0`, `tool_call_precision = 1.0`, `elapsed_ms_50_runs = 900.07 ms` (`797` LOC in `nodes.py`).
   - `no_scaffold_baseline`: `pass@1 = 0.6`, `pass^5 = 0.6`, `tool_call_precision = 0.0`.
-- **Full 100-task offline deterministic run (`5` epochs):** `core_loop` and `langgraph` achieve identical `100.0% / 100.0%` offline parity on `70` regression tasks (`0` unapproved writes, `60/60` injected transient `429` / `malformed_once` faults recovered), vs `64.3%` unassisted single-call baseline. Live LLM 5-trial parity runs pending provider API credentials.
+- **Full 100-task offline deterministic run (`5` epochs):** `core_loop` and `langgraph` achieve identical `100.0% / 100.0%` offline parity on `70` regression tasks (`0` unapproved writes, `60/60` injected fault recoveries across `transient_429` and `malformed_once`), vs `64.3%` unassisted single-call baseline. Live LLM 5-trial parity runs pending provider API credentials.
 
 ## Consequences
 
 - Graph orchestration overhead in `langgraph` (`~18.00 ms/run` in `K1`) is an intentional durability trade-off for synchronous `AsyncPostgresSaver(durability="sync")` + `55/55` crash recovery (`0` duplicate writes in `K2`).
-- Both engines consume identical protocols cleanly behind `RuntimeDeps`; shared mapping, citation grounding verification, and audit finalization live strictly in `domain_ops.py`.
+- Both engines consume identical protocols cleanly behind `RuntimeDeps`; shared mapping, C4 event helpers, citation grounding verification, and audit finalization live strictly in `domain_ops.py`.
