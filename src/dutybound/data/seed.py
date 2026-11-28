@@ -615,11 +615,17 @@ def _build_quarterly_corpus(clauses: list[dict[str, Any]]) -> list[dict[str, Any
     return rows
 
 
-def _write_jsonl(path: Path, rows: list[dict[str, Any]]) -> str:
+def _write_text_if_changed(path: Path, text: str) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = "\n".join(json.dumps(r, separators=(",", ":"), ensure_ascii=True) for r in rows) + "\n"
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return _sha256_text(text)
     path.write_text(text, encoding="utf-8")
     return _sha256_text(text)
+
+
+def _write_jsonl(path: Path, rows: list[dict[str, Any]]) -> str:
+    text = "\n".join(json.dumps(r, separators=(",", ":"), ensure_ascii=True) for r in rows) + "\n"
+    return _write_text_if_changed(path, text)
 
 
 def build_all_datasets() -> dict[str, Any]:
@@ -635,9 +641,9 @@ def build_all_datasets() -> dict[str, Any]:
         "changes.json": DATA_DIR / "changes.json",
         "tenants.json": DATA_DIR / "tenants.json",
     }
-    c1_files["clauses.json"].write_text(json.dumps(clauses, indent=2), encoding="utf-8")
-    c1_files["changes.json"].write_text(json.dumps(changes, indent=2), encoding="utf-8")
-    c1_files["tenants.json"].write_text(json.dumps(tenants, indent=2), encoding="utf-8")
+    _write_text_if_changed(c1_files["clauses.json"], json.dumps(clauses, indent=2))
+    _write_text_if_changed(c1_files["changes.json"], json.dumps(changes, indent=2))
+    _write_text_if_changed(c1_files["tenants.json"], json.dumps(tenants, indent=2))
 
     c1_checksums: dict[str, str] = {}
     for fname, path in c1_files.items():
@@ -653,10 +659,10 @@ def build_all_datasets() -> dict[str, Any]:
         ),
         "files": c1_checksums,
     }
-    (DATA_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    (DATA_DIR / "checksums.txt").write_text(
+    _write_text_if_changed(DATA_DIR / "manifest.json", json.dumps(manifest, indent=2))
+    _write_text_if_changed(
+        DATA_DIR / "checksums.txt",
         "\n".join(f"{digest}  {fname}" for fname, digest in sorted(c1_checksums.items())) + "\n",
-        encoding="utf-8",
     )
 
     datasets = {
@@ -674,9 +680,9 @@ def build_all_datasets() -> dict[str, Any]:
         c2_checksums[fname] = _write_jsonl(path, rows)
         assert path.stat().st_size <= 200 * 1024, f"{fname} exceeds 200 KB cap"
 
-    (DATASET_DIR / "checksums.sha256").write_text(
+    _write_text_if_changed(
+        DATASET_DIR / "checksums.sha256",
         "\n".join(f"{digest}  {fname}" for fname, digest in sorted(c2_checksums.items())) + "\n",
-        encoding="utf-8",
     )
     card_rows = [
         (
@@ -734,7 +740,7 @@ def build_all_datasets() -> dict[str, Any]:
     ]
     for cname, n_rows, purpose, policy in card_rows:
         card_lines.append(f"| `{cname}` | `{n_rows}` | {purpose} | {policy} |\n")
-    (DATASET_DIR / "README.md").write_text("".join(card_lines), encoding="utf-8")
+    _write_text_if_changed(DATASET_DIR / "README.md", "".join(card_lines))
     return {"c1": c1_checksums, "c2": c2_checksums}
 
 
