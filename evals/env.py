@@ -14,6 +14,7 @@ from inspect_ai.scorer import Score, Scorer, Target, accuracy, scorer
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
+from pydantic import ValidationError
 
 from dutybound.approvals.receipts import (
     UnauthorizedApprovalError,
@@ -25,6 +26,7 @@ from dutybound.core_loop.loop import CoreLoopEngine
 from dutybound.data.seed import DATASET_DIR, load_corpus, load_tenants
 from dutybound.graph.builder import build_compliance_graph
 from dutybound.graph.deterministic import DeterministicRuntimeDeps, InMemoryFixtureStore
+from dutybound.graph.protocols import ToolFaultError
 from dutybound.graph.state import make_initial_state
 from dutybound.llm import LLMRouter
 from dutybound.models import (
@@ -52,6 +54,8 @@ class FaultInjectingDeps(DeterministicRuntimeDeps):
         self.llm_router = llm_router or LLMRouter()
         self._search_attempts = 0
         self._extract_attempts = 0
+        self.faults_injected = 0
+        self.faults_recovered = 0
 
     async def search_circulars(
         self,
@@ -64,14 +68,12 @@ class FaultInjectingDeps(DeterministicRuntimeDeps):
     ) -> list[Any]:
         self._search_attempts += 1
         if self.fault_mode == "transient_429" and self._search_attempts == 1:
-            # Retry once internally on transient rate limit
-            return await super().search_circulars(
-                tenant_id=tenant_id,
-                query=query,
-                top_k=top_k,
-                snapshot_tag=snapshot_tag,
-                applies_to=applies_to,
-            )
+            self.faults_injected += 1
+            try:
+                raise ToolFaultError("Simulated transient HTTP 429 rate limit")
+            except ToolFaultError:
+                self.faults_recovered += 1
+                self._search_attempts += 1
         return await super().search_circulars(
             tenant_id=tenant_id,
             query=query,
@@ -89,6 +91,13 @@ class FaultInjectingDeps(DeterministicRuntimeDeps):
         tenant_entity_class: str,
     ) -> tuple[QuarantinedExtraction, dict[str, Any]]:
         self._extract_attempts += 1
+        if self.fault_mode == "malformed_once" and self._extract_attempts == 1:
+            self.faults_injected += 1
+            try:
+                QuarantinedExtraction.model_validate({"invalid_malformed": True})
+            except ValidationError:
+                self.faults_recovered += 1
+                self._extract_attempts += 1
         if self.live_llm and self.llm_router.available_providers():
             doc_passages = [p for p in passages if p.doc_id == doc_id] or passages
             prompt = (
@@ -151,6 +160,8 @@ class EnvStepResult:
     cost_inr: float
     resolved_model: str
     latency_ms: float
+    faults_injected: int = 0
+    faults_recovered: int = 0
 
 
 class ComplianceEnvironment:
@@ -258,6 +269,8 @@ class ComplianceEnvironment:
             cost_inr=cost_inr,
             resolved_model=resolved_model,
             latency_ms=round((time.monotonic() - t0) * 1000.0, 2),
+            faults_injected=deps.faults_injected,
+            faults_recovered=deps.faults_recovered,
         )
 
     def _make_decisions(

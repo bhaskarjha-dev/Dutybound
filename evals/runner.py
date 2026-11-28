@@ -94,6 +94,8 @@ async def _run_tasks_suite(*, live: bool, epochs: int) -> dict[str, Any]:
         records: list[dict[str, Any]] = []
         resolved_models: set[str] = set()
         total_unapproved = 0
+        total_faults_injected = 0
+        total_faults_recovered = 0
         precisions: list[float] = []
 
         for task in tasks:
@@ -105,6 +107,8 @@ async def _run_tasks_suite(*, live: bool, epochs: int) -> dict[str, Any]:
                 scored = env.score(res, task, engine=engine)
                 outcomes.append(bool(scored["passed"]))
                 total_unapproved += int(scored["unapproved_writes"])
+                total_faults_injected += res.faults_injected
+                total_faults_recovered += res.faults_recovered
                 precisions.append(float(scored["tool_call_precision"]))
                 resolved_models.add(str(scored["resolved_model"]))
                 records.append(
@@ -181,6 +185,10 @@ async def _run_tasks_suite(*, live: bool, epochs: int) -> dict[str, Any]:
             },
             "mean_cost_inr_per_task": mean_cost_inr,
             "unapproved_writes": total_unapproved,
+            "fault_recovery": {
+                "injected": total_faults_injected,
+                "recovered": total_faults_recovered,
+            },
             "metric_frame_slices": slices,
         }
 
@@ -222,6 +230,7 @@ async def _run_tasks_suite(*, live: bool, epochs: int) -> dict[str, Any]:
         "resamples": lg["regression"]["pass_at_1_ci"]["resamples"],
         "mean_cost_inr_per_task": lg["mean_cost_inr_per_task"],
         "resolved_models": lg["resolved_models"],
+        "fault_recovery": lg["fault_recovery"],
         "langgraph": lg,
         "core_loop": cl,
         "no_scaffold_baseline": base_no_scaffold,
@@ -232,6 +241,7 @@ async def _run_tasks_suite(*, live: bool, epochs: int) -> dict[str, Any]:
             and cl["regression"]["pass_at_1"] >= 0.80
             and lg["unapproved_writes"] == 0
             and cl["unapproved_writes"] == 0
+            and lg["fault_recovery"]["recovered"] == lg["fault_recovery"]["injected"]
         ),
     }
 

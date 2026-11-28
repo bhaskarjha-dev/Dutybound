@@ -10,6 +10,7 @@ COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY src/ src/
+COPY infra/ infra/
 COPY configs/ configs/
 COPY contracts/ contracts/
 COPY db/ db/
@@ -24,6 +25,7 @@ WORKDIR /app
 COPY --from=builder /app /app
 
 ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONPATH="/app" \
     PORT=8000 \
     PYTHONUNBUFFERED=1
 

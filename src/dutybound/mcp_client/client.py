@@ -11,6 +11,7 @@ from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from dutybound.oauth.issuer import LocalOAuthIssuer
+from dutybound.telemetry import inject_w3c_headers
 
 
 class StatelessMCPClient:
@@ -44,7 +45,7 @@ class StatelessMCPClient:
             scopes=[required_scope],
             tenant_id=tenant_id,
         )
-        headers = {"Authorization": f"Bearer {token}"}
+        headers = inject_w3c_headers({"Authorization": f"Bearer {token}"})
 
         owns_client = http_client is None
         if http_client is not None:

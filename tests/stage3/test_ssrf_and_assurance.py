@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 
 import pytest
@@ -9,7 +10,10 @@ import pytest
 from dutybound.assurance.claim_check import verify_claims_with_passage_removal
 from dutybound.assurance.screen import GuardrailScreener
 from dutybound.assurance.spotlighting import contains_canary_leak, spotlight_untrusted_text
-from dutybound.context.manager import compact_and_offload_context
+from dutybound.context.manager import (
+    compact_and_offload_context,
+    load_applicable_skill_summaries,
+)
 from dutybound.data.seed import DATASET_DIR, load_corpus
 from dutybound.llm import LLMRouter
 from dutybound.models import (
@@ -22,10 +26,11 @@ from dutybound.servers.ssrf import SSRFBlockedError, validate_fetch_url
 from dutybound.telemetry import (
     InMemorySpanCollector,
     init_telemetry,
+    inject_w3c_headers,
     record_genai_usage,
     start_genai_span,
 )
-from infra.proxy.egress_proxy import EgressPolicy
+from infra.proxy.egress_proxy import AllowlistForwardProxy, EgressPolicy
 
 
 @pytest.mark.parametrize(
@@ -163,3 +168,63 @@ def test_c5_price_table_and_c6_otel_attributes() -> None:
     assert new_span["attributes"]["gen_ai.provider.name"] == "google"
     assert new_span["attributes"]["app.tenant"] == "tenant_a"
     assert new_span["attributes"]["app.cost_inr"] == 0.025
+
+
+@pytest.mark.anyio
+async def test_egress_proxy_tunnels_allowlisted_host_and_blocks_others() -> None:
+    async def _echo_handler(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        data = await reader.read(64)
+        writer.write(b"ECHO:" + data)
+        await writer.drain()
+        writer.close()
+        await writer.wait_closed()
+
+    echo_srv = await asyncio.start_server(_echo_handler, "127.0.0.1", 0)
+    echo_port = int(echo_srv.sockets[0].getsockname()[1])
+    proxy = AllowlistForwardProxy(
+        EgressPolicy(allowed_hosts=frozenset({"127.0.0.1"}), allow_loopback_ports=True)
+    )
+    proxy_port = await proxy.start()
+    try:
+        r_bad, w_bad = await asyncio.open_connection("127.0.0.1", proxy_port)
+        w_bad.write(b"CONNECT evil.attacker.invalid:443 HTTP/1.1\r\nHost: evil\r\n\r\n")
+        await w_bad.drain()
+        assert b"403 Forbidden" in await r_bad.readline()
+        w_bad.close()
+        await w_bad.wait_closed()
+
+        r_ok, w_ok = await asyncio.open_connection("127.0.0.1", proxy_port)
+        w_ok.write(f"CONNECT 127.0.0.1:{echo_port} HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n".encode())
+        await w_ok.drain()
+        status_line = await r_ok.readline()
+        assert b"200 Connection Established" in status_line
+        await r_ok.readline()
+        w_ok.write(b"ping")
+        await w_ok.drain()
+        reply = await r_ok.read(16)
+        assert reply == b"ECHO:ping"
+        w_ok.close()
+        await w_ok.wait_closed()
+    finally:
+        await proxy.stop()
+        echo_srv.close()
+        await echo_srv.wait_closed()
+
+
+def test_c6_w3c_baggage_propagation_and_skill_loading() -> None:
+    rbi_skills = load_applicable_skill_summaries(regulator="RBI")
+    assert any("rbi-applicability" in s for s in rbi_skills)
+    assert not any("sebi-circular-diff" in s for s in rbi_skills)
+
+    collector = init_telemetry()
+    before_len = len(collector.spans)
+    headers: dict[str, str] = {}
+    with start_genai_span("root", tenant_id="tenant_a", run_id="run-root"):
+        inject_w3c_headers(headers, eval_case_id="task-test-001")
+    assert "traceparent" in headers
+    assert "baggage" in headers
+
+    with start_genai_span("downstream", tenant_id="tenant_a", run_id="run-root", headers=headers):
+        pass
+    downstream_span = collector.spans[before_len + 1]
+    assert downstream_span["attributes"]["app.eval.case_id"] == "task-test-001"

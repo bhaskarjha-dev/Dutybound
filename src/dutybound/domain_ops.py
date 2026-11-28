@@ -2,21 +2,26 @@
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from typing import Any
 
+from dutybound.budgets.tracker import BudgetTracker
 from dutybound.models import (
     ActionPreview,
     ApprovalDecisionPayload,
     AssessmentSummary,
     CitationRef,
     ClauseRecord,
+    EventType,
     ProposedAction,
     QuarantinedExtraction,
+    ReasonCode,
     TenantControl,
     TenantProfile,
     canonical_action_hash,
     deterministic_idempotency_key,
+    make_event,
 )
 
 
@@ -208,3 +213,128 @@ def validate_decision_outcome(verified: list[ApprovalDecisionPayload]) -> tuple[
     if "approved" not in dset:
         return ("rejected", "approval_rejected")
     return None
+
+
+def append_c4_event(
+    events: list[dict[str, Any]],
+    *,
+    run_id: str,
+    trace_id: str,
+    event_type: EventType,
+    payload: dict[str, Any],
+) -> None:
+    """Append a strictly sequenced C4 RunEvent dictionary to events."""
+    ev = make_event(
+        run_id=run_id,
+        seq=len(events) + 1,
+        trace_id=trace_id,
+        event_type=event_type,
+        payload=payload,
+    )
+    events.append(ev.model_dump(mode="json"))
+
+
+def run_started_payload(state: Any) -> dict[str, Any]:
+    """Build canonical run.started C4 payload from initial ComplianceState."""
+    return {
+        "tenant_id": state["tenant_id"],
+        "initiator_sub": state["initiator_sub"],
+        "trigger_kind": state["trigger_kind"],
+        "trigger_ref": state["trigger_ref"],
+        "snapshot_tag": state["snapshot_tag"],
+        "assurance_enabled": state["assurance_enabled"],
+    }
+
+
+def citation_payload(record: ClauseRecord) -> dict[str, Any]:
+    """Build canonical citation C4 payload from a retrieved ClauseRecord."""
+    return {
+        "doc_id": record.doc_id,
+        "clause_id": record.clause_id,
+        "snapshot_tag": record.snapshot_tag,
+        "span": record.span,
+        "verbatim_quote": record.text[:200],
+    }
+
+
+def approval_decided_payload(dec: ApprovalDecisionPayload) -> dict[str, Any]:
+    """Build canonical approval.decided C4 payload."""
+    return {
+        "approval_id": dec.approval_id,
+        "action_hash": dec.action_hash,
+        "approver_sub": dec.approver_sub,
+        "decision": dec.decision,
+        "reason": dec.reason,
+        "receipt_jti": dec.receipt_jti,
+    }
+
+
+def build_not_applicable_extraction(doc_id: str, snapshot_tag: str) -> dict[str, Any]:
+    """Build deterministic empty-passage QuarantinedExtraction payload."""
+    return QuarantinedExtraction(
+        doc_id=doc_id,
+        snapshot_tag=snapshot_tag,
+        applicable=False,
+        applicable_entity_classes=[],
+        not_applicable_reason="No applicable circular passages retrieved",
+        effective_from="",
+        supersedes_doc_ids=[],
+        obligations=[],
+    ).model_dump()
+
+
+def record_usage_into_tracker(tracker: BudgetTracker, usage: dict[str, Any]) -> ReasonCode | None:
+    """Apply usage dict counters into BudgetTracker and return limit reason if exceeded."""
+    return tracker.record_usage(
+        input_tokens=int(usage.get("input_tokens", 0)),
+        cached_tokens=int(usage.get("cached_tokens", 0)),
+        output_tokens=int(usage.get("output_tokens", 0)),
+        cost_usd=float(usage.get("cost_usd", 0.0)),
+        cost_inr=float(usage.get("cost_inr", 0.0)),
+    )
+
+
+def run_finished_payload(
+    *,
+    final_state: str,
+    reason_code: str | None,
+    summary_dict: dict[str, Any],
+    ticket_ids: list[str],
+    tracker: BudgetTracker,
+) -> dict[str, Any]:
+    """Build canonical run.finished C4 payload."""
+    elapsed = max(0.0, round((time.monotonic() - tracker.started_monotonic) * 1000.0, 2))
+    return {
+        "state": final_state,
+        "reason_code": reason_code,
+        "assessment_summary": summary_dict,
+        "ticket_ids": ticket_ids,
+        "total_tokens": tracker.total_tokens,
+        "total_cost_inr": round(tracker.cost_inr, 6),
+        "duration_ms": elapsed,
+    }
+
+
+def write_call_finished_payload(
+    *,
+    call_id: str,
+    tool_name: str,
+    control_id: str,
+    result_summary: str,
+    duration_ms: float,
+    status: str,
+    idempotency_key: str,
+    approval_id: str,
+) -> dict[str, Any]:
+    """Build canonical tool_call.finished payload for Actions MCP writes."""
+    return {
+        "call_id": call_id,
+        "server": "actions-mcp",
+        "tool_name": tool_name,
+        "redacted_args": {"control_id": control_id},
+        "result_summary": result_summary,
+        "duration_ms": duration_ms,
+        "status": status,
+        "idempotency_key": idempotency_key,
+        "approval_id": approval_id,
+    }

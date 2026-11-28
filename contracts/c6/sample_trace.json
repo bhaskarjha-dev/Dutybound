@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "convention": "opentelemetry-genai-dev",
+  "spans": [
+    {
+      "name": "dutybound.quarantined_extract",
+      "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "span_id": "00f067aa0ba902b7",
+      "attributes": {
+        "app.tenant": "tenant_a",
+        "app.run_id": "run-rec-success",
+        "app.eval.case_id": "task-dev-001",
+        "gen_ai.provider.name": "google",
+        "gen_ai.operation.name": "quarantined_extract",
+        "gen_ai.request.model": "chat-default",
+        "gen_ai.response.model": "gemini-4-hydrogen",
+        "gen_ai.usage.input_tokens": 544,
+        "gen_ai.usage.cached_tokens": 0,
+        "gen_ai.usage.output_tokens": 180,
+        "app.cost_usd": 0.0003792,
+        "app.cost_inr": 0.032042
+      }
+    }
+  ]
+}

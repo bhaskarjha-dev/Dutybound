@@ -224,8 +224,10 @@ async def test_protocol_runtime_deps_end_to_end_over_live_mcp_v2() -> None:
         )
         changes = await deps.detect_changes("tenant_a", "corpus-2026-09-01")
         assert len(changes) >= 1
-        # Override MCP URL explicitly to /c3-mcp/mcp
+        # Override MCP URL explicitly to /c3-mcp/mcp (both C3 HTTP & MCP resolve)
         deps.c3_base_url = f"{base_url}/c3-mcp/mcp"
+        changes_via_mcp_url = await deps.detect_changes("tenant_a", "corpus-2026-09-01")
+        assert len(changes_via_mcp_url) >= 1
         hits = await deps.search_circulars(
             tenant_id="tenant_a",
             query="liquidity stress",

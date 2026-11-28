@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from dutybound.approvals.receipts import WriteGrantSigner, WriteGrantVerifier
 from dutybound.assurance.screen import GuardrailScreener
 from dutybound.assurance.spotlighting import spotlight_untrusted_text
-from dutybound.context.manager import compact_and_offload_context
+from dutybound.context.manager import compact_and_offload_context, load_applicable_skill_summaries
 from dutybound.graph.deterministic import DeterministicRuntimeDeps, InMemoryFixtureStore
 from dutybound.graph.protocols import GuardrailBlockedError, ToolFaultError
 from dutybound.llm import LLMRouter
@@ -28,6 +28,7 @@ from dutybound.models import (
     TenantProfile,
 )
 from dutybound.oauth.issuer import LocalOAuthIssuer
+from dutybound.telemetry import inject_w3c_headers, record_genai_usage, start_genai_span
 
 
 class _LLMQuarantinedOutput(BaseModel):
@@ -78,6 +79,14 @@ class ProtocolRuntimeDeps:
         self._actions_http_client = actions_http_client
         self._http_client_factory = http_client_factory
 
+    def _c3_http_base(self) -> str:
+        base = self.c3_base_url.rstrip("/")
+        if base.endswith("/c3-mcp/mcp"):
+            return base.removesuffix("/c3-mcp/mcp") + "/c3"
+        if base.endswith("/mcp"):
+            return base.removesuffix("/mcp")
+        return base
+
     async def detect_changes(self, tenant_id: str, since_tag: str) -> list[CircularChange]:
         token = self.issuer.mint_token(
             sub="agent-dutybound",
@@ -85,8 +94,8 @@ class ProtocolRuntimeDeps:
             scopes=["citeright:read"],
             tenant_id=tenant_id,
         )
-        headers = {"Authorization": f"Bearer {token}"}
-        url = f"{self.c3_base_url}/v1/changes"
+        headers = inject_w3c_headers({"Authorization": f"Bearer {token}"})
+        url = f"{self._c3_http_base()}/v1/changes"
         if self._c3_http_client is not None:
             resp = await self._c3_http_client.get(url, params={"since": since_tag}, headers=headers)
         elif self._http_client_factory is not None:
@@ -101,11 +110,12 @@ class ProtocolRuntimeDeps:
         return [CircularChange.model_validate(c) for c in raw_changes]
 
     def _c3_mcp_endpoint(self) -> str:
-        if self.c3_base_url.endswith("/mcp"):
-            return self.c3_base_url
-        if self.c3_base_url.endswith("/c3"):
-            return f"{self.c3_base_url}-mcp/mcp"
-        return f"{self.c3_base_url}/mcp"
+        base = self.c3_base_url.rstrip("/")
+        if base.endswith("/mcp"):
+            return base
+        if base.endswith("/c3"):
+            return f"{base}-mcp/mcp"
+        return f"{base}/mcp"
 
     async def search_circulars(
         self,
@@ -193,9 +203,12 @@ class ProtocolRuntimeDeps:
             )
 
         doc_passages = [p for p in passages if p.doc_id == doc_id] or passages
+        reg = "SEBI" if doc_id.startswith("SEBI") else "RBI" if doc_id.startswith("RBI") else None
+        skill_notes = load_applicable_skill_summaries(regulator=reg)
         compacted = compact_and_offload_context(
             passages=doc_passages,
-            history_notes=[f"Evaluating doc={doc_id} for entity_class={tenant_entity_class}"],
+            history_notes=skill_notes
+            + [f"Evaluating doc={doc_id} for entity_class={tenant_entity_class}"],
         )
         spotlighted = spotlight_untrusted_text(source_id=doc_id, text=compacted.prompt_context)
         sys_inst = (
@@ -209,14 +222,25 @@ class ProtocolRuntimeDeps:
             f"snapshot_tag: {snapshot_tag}\n"
             f"Circular passages:\n{spotlighted}"
         )
-        resp = await self.llm_router.complete_structured(
+        with start_genai_span(
+            "dutybound.quarantined_extract",
             tenant_id="shared-public-corpus",
-            alias="chat-default",
-            operation="quarantined_extract",
-            system_instruction=sys_inst,
-            prompt=prompt,
-            response_model=QuarantinedExtraction,
-        )
+            run_id=f"{doc_id}:{snapshot_tag}",
+        ) as span:
+            resp = await self.llm_router.complete_structured(
+                tenant_id="shared-public-corpus",
+                alias="chat-default",
+                operation="quarantined_extract",
+                system_instruction=sys_inst,
+                prompt=prompt,
+                response_model=QuarantinedExtraction,
+            )
+            alias_cfg = self.llm_router.config.get("aliases", {}).get("chat-default", {})
+            provider_name = str(alias_cfg.get("provider", "google"))
+            for fb in alias_cfg.get("fallbacks", []):
+                if fb.get("model") == resp.usage.resolved_model:
+                    provider_name = str(fb.get("provider", provider_name))
+            record_genai_usage(span, provider_name=provider_name, usage=resp.usage)
         assert resp.parsed is not None
         extraction = QuarantinedExtraction.model_validate(resp.parsed)
         return extraction, resp.usage.to_event_payload()

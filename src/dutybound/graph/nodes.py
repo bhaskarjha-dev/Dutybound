@@ -12,10 +12,18 @@ from langgraph.types import interrupt
 
 from dutybound.budgets.tracker import BudgetTracker
 from dutybound.domain_ops import (
+    append_c4_event,
+    approval_decided_payload,
     build_approval_requests,
+    build_not_applicable_extraction,
+    citation_payload,
     draft_proposed_actions,
     finalize_audit_summary,
+    record_usage_into_tracker,
+    run_finished_payload,
+    run_started_payload,
     validate_decision_outcome,
+    write_call_finished_payload,
 )
 from dutybound.graph.protocols import GuardrailBlockedError, RuntimeDeps, ToolFaultError
 from dutybound.graph.state import ComplianceState
@@ -31,7 +39,6 @@ from dutybound.models import (
     RunState,
     TenantProfile,
     deterministic_idempotency_key,
-    make_event,
 )
 
 TERMINAL_STATES = frozenset(
@@ -52,14 +59,13 @@ def _append_event(
     event_type: EventType,
     payload: dict[str, Any],
 ) -> None:
-    ev = make_event(
+    append_c4_event(
+        events,
         run_id=run_id,
-        seq=len(events) + 1,
         trace_id=trace_id,
         event_type=event_type,
         payload=payload,
     )
-    events.append(ev.model_dump(mode="json"))
 
 
 def _fail_state(
@@ -123,14 +129,7 @@ def make_nodes(deps: RuntimeDeps) -> dict[str, Any]:
                 run_id=state["run_id"],
                 trace_id=state["trace_id"],
                 event_type=EventType.RUN_STARTED,
-                payload={
-                    "tenant_id": state["tenant_id"],
-                    "initiator_sub": state["initiator_sub"],
-                    "trigger_kind": state["trigger_kind"],
-                    "trigger_ref": state["trigger_ref"],
-                    "snapshot_tag": state["snapshot_tag"],
-                    "assurance_enabled": state["assurance_enabled"],
-                },
+                payload=run_started_payload(state),
             )
 
         if state["cancelled"]:
@@ -410,13 +409,7 @@ def make_nodes(deps: RuntimeDeps) -> dict[str, Any]:
                     run_id=state["run_id"],
                     trace_id=state["trace_id"],
                     event_type=EventType.CITATION,
-                    payload={
-                        "doc_id": record.doc_id,
-                        "clause_id": record.clause_id,
-                        "snapshot_tag": record.snapshot_tag,
-                        "span": record.span,
-                        "verbatim_quote": record.text[:200],
-                    },
+                    payload=citation_payload(record),
                 )
 
         return {
@@ -433,18 +426,9 @@ def make_nodes(deps: RuntimeDeps) -> dict[str, Any]:
         tracker = BudgetTracker.model_validate(state["budget"])
 
         if not state["changes"] or not state["passages"]:
-            extraction = QuarantinedExtraction(
-                doc_id=state["changes"][0]["doc_id"] if state["changes"] else "none",
-                snapshot_tag=state["snapshot_tag"],
-                applicable=False,
-                applicable_entity_classes=[],
-                not_applicable_reason="No applicable circular passages retrieved",
-                effective_from="",
-                supersedes_doc_ids=[],
-                obligations=[],
-            )
+            doc_id = state["changes"][0]["doc_id"] if state["changes"] else "none"
             return {
-                "extraction": extraction.model_dump(),
+                "extraction": build_not_applicable_extraction(doc_id, state["snapshot_tag"]),
                 "budget": tracker.model_dump(),
                 "events": events,
             }
@@ -489,13 +473,7 @@ def make_nodes(deps: RuntimeDeps) -> dict[str, Any]:
             event_type=EventType.USAGE,
             payload=usage,
         )
-        budget_err = tracker.record_usage(
-            input_tokens=int(usage.get("input_tokens", 0)),
-            cached_tokens=int(usage.get("cached_tokens", 0)),
-            output_tokens=int(usage.get("output_tokens", 0)),
-            cost_usd=float(usage.get("cost_usd", 0.0)),
-            cost_inr=float(usage.get("cost_inr", 0.0)),
-        )
+        budget_err = record_usage_into_tracker(tracker, usage)
         if budget_err is not None:
             return _fail_state(
                 state,
@@ -625,14 +603,7 @@ def make_nodes(deps: RuntimeDeps) -> dict[str, Any]:
                 run_id=state["run_id"],
                 trace_id=state["trace_id"],
                 event_type=EventType.APPROVAL_DECIDED,
-                payload={
-                    "approval_id": verified.approval_id,
-                    "action_hash": verified.action_hash,
-                    "approver_sub": verified.approver_sub,
-                    "decision": verified.decision,
-                    "reason": verified.reason,
-                    "receipt_jti": verified.receipt_jti,
-                },
+                payload=approval_decided_payload(verified),
             )
 
         verified_objs = [ApprovalDecisionPayload.model_validate(d) for d in verified_decisions]
@@ -721,17 +692,16 @@ def make_nodes(deps: RuntimeDeps) -> dict[str, Any]:
                     run_id=state["run_id"],
                     trace_id=state["trace_id"],
                     event_type=EventType.TOOL_CALL_FINISHED,
-                    payload={
-                        "call_id": call_id,
-                        "server": "actions-mcp",
-                        "tool_name": action.tool_name,
-                        "redacted_args": {"control_id": action.control_id},
-                        "result_summary": str(exc),
-                        "duration_ms": round((time.monotonic() - t0) * 1000.0, 2),
-                        "status": "error",
-                        "idempotency_key": idem_key,
-                        "approval_id": dec.approval_id,
-                    },
+                    payload=write_call_finished_payload(
+                        call_id=call_id,
+                        tool_name=action.tool_name,
+                        control_id=action.control_id,
+                        result_summary=str(exc),
+                        duration_ms=round((time.monotonic() - t0) * 1000.0, 2),
+                        status="error",
+                        idempotency_key=idem_key,
+                        approval_id=dec.approval_id,
+                    ),
                 )
                 return _fail_state(
                     state,
@@ -748,19 +718,16 @@ def make_nodes(deps: RuntimeDeps) -> dict[str, Any]:
                 run_id=state["run_id"],
                 trace_id=state["trace_id"],
                 event_type=EventType.TOOL_CALL_FINISHED,
-                payload={
-                    "call_id": call_id,
-                    "server": "actions-mcp",
-                    "tool_name": action.tool_name,
-                    "redacted_args": {"control_id": action.control_id},
-                    "result_summary": (
-                        f"ticket_id={write_res.ticket_id} replayed={write_res.replayed}"
-                    ),
-                    "duration_ms": round((time.monotonic() - t0) * 1000.0, 2),
-                    "status": "ok",
-                    "idempotency_key": idem_key,
-                    "approval_id": dec.approval_id,
-                },
+                payload=write_call_finished_payload(
+                    call_id=call_id,
+                    tool_name=action.tool_name,
+                    control_id=action.control_id,
+                    result_summary=f"ticket_id={write_res.ticket_id} replayed={write_res.replayed}",
+                    duration_ms=round((time.monotonic() - t0) * 1000.0, 2),
+                    status="ok",
+                    idempotency_key=idem_key,
+                    approval_id=dec.approval_id,
+                ),
             )
 
         return {
@@ -793,27 +760,23 @@ def make_nodes(deps: RuntimeDeps) -> dict[str, Any]:
             )
 
         summary = outcome.summary
-        ticket_ids = summary.ticket_ids
         final_state = state["state"]
         if final_state not in TERMINAL_STATES:
             final_state = RunState.COMPLETED.value
 
-        elapsed_ms = round((time.monotonic() - tracker.started_monotonic) * 1000.0, 2)
         summary_dict = summary.model_dump()
         _append_event(
             events,
             run_id=state["run_id"],
             trace_id=state["trace_id"],
             event_type=EventType.RUN_FINISHED,
-            payload={
-                "state": final_state,
-                "reason_code": state["reason_code"],
-                "assessment_summary": summary_dict,
-                "ticket_ids": ticket_ids,
-                "total_tokens": tracker.total_tokens,
-                "total_cost_inr": round(tracker.cost_inr, 6),
-                "duration_ms": max(0.0, elapsed_ms),
-            },
+            payload=run_finished_payload(
+                final_state=final_state,
+                reason_code=state["reason_code"],
+                summary_dict=summary_dict,
+                ticket_ids=summary.ticket_ids,
+                tracker=tracker,
+            ),
         )
         return {
             "state": final_state,

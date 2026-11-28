@@ -139,3 +139,32 @@ def test_tool_call_precision_hygiene_and_static_mcp_audit() -> None:
     assert static_own["scanned_files"] >= 4
     assert static_own["indicators"]["has_audience_check"] is True
     assert static_own["indicators"]["has_scope_check"] is True
+
+
+@pytest.mark.anyio
+async def test_fault_injection_actually_triggers_and_recovers() -> None:
+    from evals.env import ComplianceEnvironment, load_jsonl_dataset
+
+    tasks = load_jsonl_dataset("tasks-test.jsonl")
+    t429 = next(t for t in tasks if t["input"].get("fault_mode") == "transient_429")
+    tmal = next(t for t in tasks if t["input"].get("fault_mode") == "malformed_once")
+    env = ComplianceEnvironment(live_llm=False)
+
+    env.reset(t429)
+    r429 = await env.step(engine="langgraph")
+    assert r429.faults_injected == 1
+    assert r429.faults_recovered == 1
+    assert env.score(r429, t429, engine="langgraph")["passed"] is True
+
+    env.reset(tmal)
+    rmal = await env.step(engine="langgraph")
+    assert rmal.faults_injected == 1
+    assert rmal.faults_recovered == 1
+    assert env.score(rmal, tmal, engine="langgraph")["passed"] is True
+
+
+def test_evidence_respects_ci_run_url_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    url = "https://github.com/bhaskarjha-dev/Dutybound/actions/runs/46119597760"
+    monkeypatch.setenv("CI_RUN_URL", url)
+    ev = build_evidence()
+    assert ev["ci_run_url"] == url

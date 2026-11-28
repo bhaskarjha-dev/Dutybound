@@ -1,15 +1,45 @@
-"""Context engineering: token budgeting, history compaction, and tool-output offloading."""
+"""Context engineering: token budgeting, history compaction, SKILL.md loading, offloading."""
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from pathlib import Path
 
+from dutybound.data.seed import ROOT
 from dutybound.models import ClauseRecord
 
 
 def estimate_tokens(text: str) -> int:
     """Deterministic ~4 chars/token estimator for budget and compaction telemetry."""
     return max(1, (len(text) + 3) // 4)
+
+
+def load_applicable_skill_summaries(
+    *,
+    skills_dir: Path | None = None,
+    regulator: str | None = None,
+    max_chars_per_skill: int = 240,
+) -> list[str]:
+    """Load concise operational guidance from skills/*/SKILL.md procedures."""
+    target_dir = skills_dir or (ROOT / "skills")
+    if not target_dir.exists():
+        return []
+    summaries: list[str] = []
+    for path in sorted(target_dir.glob("*/SKILL.md")):
+        raw = path.read_text(encoding="utf-8")
+        # Strip optional YAML frontmatter before taking procedural body
+        body = re.sub(r"^---\s*\n.*?\n---\s*\n", "", raw, count=1, flags=re.DOTALL).strip()
+        skill_name = path.parent.name
+        if regulator == "RBI" and skill_name == "sebi-circular-diff":
+            continue
+        if regulator == "SEBI" and skill_name == "rbi-applicability":
+            continue
+        compact_lines = " ".join(
+            line.strip().lstrip("#").strip() for line in body.splitlines() if line.strip()
+        )
+        summaries.append(f"skill[{skill_name}]: {compact_lines[:max_chars_per_skill]}")
+    return summaries
 
 
 @dataclass(frozen=True)

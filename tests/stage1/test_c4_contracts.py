@@ -47,3 +47,28 @@ def test_c4_agent_card_declares_a2a_v1_and_oauth() -> None:
     assert card["protocolVersion"] == "1.0"
     assert card["skills"][0]["id"] == "regulatory_change_impact"
     assert "oauth2" in card["securitySchemes"]
+
+
+def test_c6_sanitized_trace_fixture_schema() -> None:
+    trace_doc = json.loads(
+        (ROOT / "contracts" / "c6" / "sample_trace.json").read_text(encoding="utf-8")
+    )
+    assert trace_doc["schema_version"] == "1.0.0"
+    span = trace_doc["spans"][0]
+    attrs = span["attributes"]
+    for req_key in (
+        "gen_ai.provider.name",
+        "gen_ai.operation.name",
+        "gen_ai.request.model",
+        "gen_ai.response.model",
+        "gen_ai.usage.input_tokens",
+        "gen_ai.usage.cached_tokens",
+        "gen_ai.usage.output_tokens",
+        "app.cost_usd",
+        "app.cost_inr",
+        "app.tenant",
+        "app.run_id",
+        "app.eval.case_id",
+    ):
+        assert req_key in attrs
+    assert "prompt" not in attrs and "completion" not in attrs

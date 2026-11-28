@@ -7,7 +7,7 @@ networks:
 
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     environment:
       POSTGRES_USER: dutybound
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dutybound-dev-pw}
@@ -27,12 +27,26 @@ services:
   egress_proxy:
     build: .
     command: ["python", "-m", "infra.proxy.egress_proxy"]
+    environment:
+      PROXY_HOST: "0.0.0.0"
+      PROXY_PORT: "8888"
     networks:
       - internal_net
       - egress_net
     read_only: true
     security_opt:
       - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import socket; s=socket.create_connection(('127.0.0.1', 8888), timeout=2); s.close()",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   dutybound:
     build: .
@@ -40,14 +54,16 @@ services:
       postgres:
         condition: service_healthy
       egress_proxy:
-        condition: service_started
+        condition: service_healthy
     environment:
       PORT: "8000"
       DATABASE_URL: postgresql://dutybound:${POSTGRES_PASSWORD:-dutybound-dev-pw}@postgres:5432/dutybound
+      DUTYBOUND_CONNECT_DB: "1"
+      DUTYBOUND_AUTO_MIGRATE: "1"
       HTTP_PROXY: http://egress_proxy:8888
       HTTPS_PROXY: http://egress_proxy:8888
       DUTYBOUND_ISSUER_URL: http://dutybound:8000
-      CITERIGHT_MCP_URL: ${CITERIGHT_MCP_URL:-http://dutybound:8000/mcp/c3}
+      CITERIGHT_MCP_URL: ${CITERIGHT_MCP_URL:-http://dutybound:8000/c3}
     ports:
       - "127.0.0.1:8000:8000"
     networks:

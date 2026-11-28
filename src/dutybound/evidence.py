@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -19,11 +20,12 @@ def _latest_result(suite: str) -> tuple[Path, dict[str, Any]] | None:
     suite_dir = ROOT / "results" / suite
     if not suite_dir.exists():
         return None
-    candidates = sorted(suite_dir.glob("*/results.json"))
+    candidates = list(suite_dir.glob("*/results.json"))
     if not candidates:
         return None
-    path = candidates[-1]
-    return path, json.loads(path.read_text(encoding="utf-8"))
+    parsed = [(p, json.loads(p.read_text(encoding="utf-8"))) for p in candidates]
+    parsed.sort(key=lambda item: (str(item[1].get("timestamp", "")), item[0].parent.name))
+    return parsed[-1]
 
 
 def _full_commit_sha() -> str:
@@ -361,7 +363,7 @@ def build_evidence() -> dict[str, Any]:
         "repository": "https://github.com/bhaskarjha-dev/dutybound",
         "generated_at": now,
         "commit_sha": commit,
-        "ci_run_url": None,
+        "ci_run_url": os.getenv("CI_RUN_URL", "").strip() or None,
         "rows": rows,
     }
     schema = json.loads(

@@ -94,6 +94,12 @@ def main(argv: list[str] | None = None) -> int:
     serve_p = sub.add_parser("serve", help="Run FastAPI + MCP v2 + A2A v1.0 server")
     serve_p.add_argument("--host", default="127.0.0.1")
     serve_p.add_argument("--port", type=int, default=int(os.getenv("PORT", "8000")))
+    serve_p.add_argument(
+        "--connect-db",
+        action=argparse.BooleanOptionalAction,
+        default=bool(os.getenv("DATABASE_URL")),
+        help="Attach PostgreSQL pool and AsyncPostgresSaver when DATABASE_URL is configured",
+    )
 
     args = parser.parse_args(argv)
     if args.command == "check-hygiene":
@@ -112,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "demo":
         return asyncio.run(_run_demo())
     if args.command == "serve":
+        if args.connect_db:
+            os.environ["DUTYBOUND_CONNECT_DB"] = "1"
         uvicorn.run(
             "dutybound.api:create_app",
             factory=True,

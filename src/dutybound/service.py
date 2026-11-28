@@ -60,6 +60,11 @@ class RunManager:
         self._approval_to_run: dict[str, str] = {}
         self._bg_tasks: set[asyncio.Task[Any]] = set()
 
+    def set_checkpointer(self, checkpointer: BaseCheckpointSaver[Any]) -> None:
+        """Swap checkpoint backend (used during PostgreSQL lifespan initialization)."""
+        self.checkpointer = checkpointer
+        self.graph = build_compliance_graph(self.deps, checkpointer=checkpointer)
+
     def _publish_new_events(self, rec: RunRecord) -> None:
         events: list[dict[str, Any]] = rec.state.get("events", [])
         while rec.emitted_count < len(events):

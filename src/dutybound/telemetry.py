@@ -6,14 +6,22 @@ attributes inside one module, propagating W3C traceparent and baggage (app.eval.
 
 from __future__ import annotations
 
+import atexit
+import os
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
 
 from opentelemetry import baggage, propagate, trace
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor, SpanExporter, SpanExportResult
+from opentelemetry.sdk.trace.export import (
+    BatchSpanProcessor,
+    SimpleSpanProcessor,
+    SpanExporter,
+    SpanExportResult,
+)
 from opentelemetry.trace import Span
 
 from dutybound.llm import ModelUsage
@@ -41,19 +49,43 @@ class InMemorySpanCollector(SpanExporter):
         return None
 
 
-_PROVIDER_INITIALIZED = False
+_PROVIDER: TracerProvider | None = None
 _COLLECTOR = InMemorySpanCollector()
 
 
 def init_telemetry(service_name: str = "dutybound") -> InMemorySpanCollector:
-    """Initialize OTel tracer provider once and return the test span collector."""
-    global _PROVIDER_INITIALIZED
-    if not _PROVIDER_INITIALIZED:
+    """Initialize OTel tracer provider once and attach optional OTLP/HTTP export."""
+    global _PROVIDER
+    if _PROVIDER is None:
         provider = TracerProvider(resource=Resource.create({"service.name": service_name}))
         provider.add_span_processor(SimpleSpanProcessor(_COLLECTOR))
+        otlp_endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip()
+        if otlp_endpoint:
+            traces_url = (
+                otlp_endpoint
+                if otlp_endpoint.rstrip("/").endswith("/v1/traces")
+                else f"{otlp_endpoint.rstrip('/')}/v1/traces"
+            )
+            provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=traces_url)))
         trace.set_tracer_provider(provider)
-        _PROVIDER_INITIALIZED = True
+        _PROVIDER = provider
+        atexit.register(shutdown_telemetry)
     return _COLLECTOR
+
+
+def flush_telemetry() -> None:
+    """Flush active OTel span processors without shutting down the process provider."""
+    if _PROVIDER is not None:
+        _PROVIDER.force_flush()
+
+
+def shutdown_telemetry() -> None:
+    """Flush and shut down active OTel span processors cleanly on process exit."""
+    global _PROVIDER
+    if _PROVIDER is not None:
+        _PROVIDER.force_flush()
+        _PROVIDER.shutdown()
+        _PROVIDER = None
 
 
 def inject_w3c_headers(
