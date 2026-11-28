@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from urllib.parse import urlparse, urlunparse
 
 import psycopg
 import pytest
@@ -92,7 +93,34 @@ async def test_postgres_force_rls_isolates_llm_exact_cache() -> None:
         pytest.skip("PostgreSQL 18 test instance not reachable")
 
     await apply_migrations(dsn)
-    app_dsn = "postgresql://dutybound_app:dutybound_app@127.0.0.1:55432/dutybound_test"
+    async with await psycopg.AsyncConnection.connect(dsn, autocommit=True) as admin_conn:
+        await admin_conn.execute(
+            """
+            DO $$
+            BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'dutybound_app') THEN
+                    CREATE ROLE dutybound_app LOGIN PASSWORD 'dutybound_app'
+                        NOSUPERUSER NOCREATEDB NOCREATEROLE;
+                END IF;
+            END
+            $$;
+            """
+        )
+        await admin_conn.execute("GRANT USAGE ON SCHEMA public TO dutybound_app")
+        await admin_conn.execute("GRANT SELECT, INSERT, UPDATE ON llm_exact_cache TO dutybound_app")
+
+    parsed = urlparse(dsn)
+    host_port = f"{parsed.hostname or '127.0.0.1'}:{parsed.port or 5432}"
+    app_dsn = urlunparse(
+        (
+            parsed.scheme or "postgresql",
+            f"dutybound_app:dutybound_app@{host_port}",
+            parsed.path or "/dutybound_test",
+            "",
+            parsed.query,
+            "",
+        )
+    )
     async with await psycopg.AsyncConnection.connect(app_dsn, autocommit=True) as conn:
         await conn.execute("SELECT set_config('app.tenant_id', 'tenant_a', false)")
         await conn.execute(

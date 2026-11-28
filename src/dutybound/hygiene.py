@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import jsonschema
+import yaml
 
 from dutybound.data.seed import DATA_DIR, DATASET_DIR, ROOT
 
@@ -46,10 +47,15 @@ def audit_repo_hygiene(root: Path = ROOT) -> dict[str, Any]:
     errors: list[str] = []
 
     gitignore = (root / ".gitignore").read_text(encoding="utf-8")
-    git_exclude = (root / ".git" / "info" / "exclude").read_text(encoding="utf-8")
-    for label, txt in ((".gitignore", gitignore), (".git/info/exclude", git_exclude)):
-        if ".spec/" not in txt or "CONTRACT.md" not in txt:
-            errors.append(f"{label} must exclude both .spec/ and CONTRACT.md")
+    if ".spec/" not in gitignore or "CONTRACT.md" not in gitignore:
+        errors.append(".gitignore must exclude both .spec/ and CONTRACT.md")
+
+    has_local_spec = (root / ".spec").exists() or (root / "CONTRACT.md").exists()
+    git_exclude_path = root / ".git" / "info" / "exclude"
+    if has_local_spec and git_exclude_path.exists():
+        git_exclude = git_exclude_path.read_text(encoding="utf-8")
+        if ".spec/" not in git_exclude or "CONTRACT.md" not in git_exclude:
+            errors.append(".git/info/exclude must exclude both .spec/ and CONTRACT.md")
 
     committable = _committable_files(root)
     for path in committable:
@@ -74,6 +80,10 @@ def audit_repo_hygiene(root: Path = ROOT) -> dict[str, Any]:
     wf_path = root / ".github" / "workflows" / "ci.yml"
     if wf_path.exists():
         wf_text = wf_path.read_text(encoding="utf-8")
+        try:
+            yaml.safe_load(wf_text)
+        except yaml.YAMLError as exc:
+            errors.append(f"Invalid YAML in .github/workflows/ci.yml: {exc}")
         if "permissions: {}" not in wf_text:
             errors.append(".github/workflows/ci.yml must declare top-level permissions: {}")
         for m in re.finditer(r"uses:\s*([^\s#]+)", wf_text):

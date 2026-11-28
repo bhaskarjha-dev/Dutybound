@@ -92,6 +92,29 @@ async def test_evidence_generation_validates_against_c8_schema() -> None:
     assert rai["layer2_external_status"] == "layer2_withheld"
 
 
+def test_hygiene_ci_without_local_spec_and_exclude(tmp_path: Path) -> None:
+    (tmp_path / ".gitignore").write_text(".spec/\nCONTRACT.md\n", encoding="utf-8")
+    (tmp_path / "contracts" / "c4").mkdir(parents=True)
+    (tmp_path / "contracts" / "c8").mkdir(parents=True)
+    for src in (
+        ROOT / "contracts" / "c4" / "events.schema.json",
+        ROOT / "contracts" / "c8" / "evidence.schema.json",
+    ):
+        rel = src.relative_to(ROOT)
+        (tmp_path / rel).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+
+    # Simulates fresh CI runner checkout lacking local .spec/ and custom .git/info/exclude
+    report = audit_repo_hygiene(tmp_path)
+    assert report["passed"] is True, report["errors"]
+
+    # If .spec/ is present locally without .git/info/exclude protection, check must fail
+    (tmp_path / ".spec").mkdir()
+    (tmp_path / ".git" / "info").mkdir(parents=True)
+    (tmp_path / ".git" / "info" / "exclude").write_text("# empty\n", encoding="utf-8")
+    bad_report = audit_repo_hygiene(tmp_path)
+    assert bad_report["passed"] is False
+
+
 def test_tool_call_precision_hygiene_and_static_mcp_audit() -> None:
     precision = compute_tool_call_precision(
         [

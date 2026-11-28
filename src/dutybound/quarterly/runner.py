@@ -10,7 +10,7 @@ from typing import Any
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from dutybound.data.seed import DATASET_DIR, load_corpus, load_tenants
+from dutybound.data.seed import DATASET_DIR, ROOT, load_corpus, load_tenants
 from dutybound.graph.builder import build_compliance_graph
 from dutybound.graph.deterministic import DeterministicRuntimeDeps, InMemoryFixtureStore
 from dutybound.graph.state import make_initial_state
@@ -100,8 +100,13 @@ async def run_quarterly_unattended(
             prev_hash = entry_hash
             entries_written += 1
 
+    try:
+        rel_log_path = str(output_log_path.relative_to(ROOT)).replace("\\", "/")
+    except ValueError:
+        rel_log_path = output_log_path.as_posix()
+
     return {
         "entries_written": entries_written,
         "head_sha256": prev_hash,
-        "log_path": str(output_log_path),
+        "log_path": rel_log_path,
     }
